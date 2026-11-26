@@ -78,9 +78,9 @@ A token that verifies but matches no key is refused with `401` `identity_claim_u
 ### When a call carries both a key and a token
 
 The key in the header is always the one used. If that key has **Callers sign in with** turned on, the token must
-verify against one of its identity providers and, when the key has an **Agent ID**, carry that identity; otherwise
-the call is refused (`401` `identity_token_invalid` or `403` `identity_token_mismatch`). A key without identity
-providers ignores the token.
+verify against one of its identity providers, carry the key's **Agent ID** when it has one, and belong to one of its
+**Allowed groups** when it has some; otherwise the call is refused (`401` `identity_token_invalid`, `403`
+`identity_token_mismatch` or `403` `identity_group_not_allowed`). A key without identity providers ignores the token.
 
 ## The provider's own key
 
@@ -104,5 +104,6 @@ limit. Keep it off unless a team must bring its own provider account.
 | `401` `identity_token_required` | The key requires a sign-in token and none was sent |
 | `401` `identity_token_invalid` | The token did not verify against any identity provider the key trusts |
 | `403` `identity_token_mismatch` | The token is valid but belongs to someone other than the key's Agent ID |
+| `403` `identity_group_not_allowed` | The token is valid but is in none of the key's Allowed groups |
 | `401` `identity_claim_unbound` | The token is valid but no key has its Agent ID |
 
