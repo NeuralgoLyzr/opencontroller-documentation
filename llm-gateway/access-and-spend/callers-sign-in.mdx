@@ -45,31 +45,52 @@ valid one.
 field is under **Callers sign in with**, and can be set once a provider is switched on.
 
 - A caller is accepted when their token's groups include at least one of the key's groups. Rekori reads the
-  provider's groups claim (`groups` unless the provider sets another) and its roles claim. Case does not matter, and
-  neither does the group's place in the list.
+  provider's **teams claim** (`groups` when empty) and its **roles claim**. Case does not matter, and neither does the
+  group's place in the list.
+- The groups come only from the caller's token. Groups that SCIM provisions into Rekori are not read here: a person
+  in the group is still refused when their token carries no groups.
 - Anyone else is refused with `403` `identity_group_not_allowed`, even with the key and a valid token. A token with
   no groups claim is refused too.
 - A change to the key's groups applies on the next call. A change in the identity provider applies once the person
   has a new token: the provider writes the groups into a token when it issues it.
 - Leave it empty to accept anyone the key's providers sign in.
 
-<Note>
-The identity provider must put the groups in the token. In Okta:
+The identity provider must put the groups in the **access token**, the token callers send. If your claim has
+another name, set it as the provider's **teams claim** in Rekori.
 
-1. Go to **Security** > **API** > **Authorization Servers**, open the server whose **Issuer** the identity
-   provider uses, and select **Claims**.
-2. Select **Add Claim**, or edit the `groups` claim if there is one already:
-   - **Name:** `groups`
-   - **Include in token type:** Access Token, Always
-   - **Value type:** Groups
-   - **Filter:** **Matches regex** `.*`
-   - **Include in:** Any scope
-3. Check it under **Token Preview**: pick an app, a user and the `openid` scope, and the token should list the
-   user's groups under `groups`.
+<Tabs>
+  <Tab title="Okta">
+    The issuer must be an authorization server, such as `https://your-org.okta.com/oauth2/default`. The org issuer
+    (`https://your-org.okta.com`) cannot add claims to access tokens.
 
-**Starts with** `.*` matches no group, so the token carries none. An access policy on the server must also allow
-the app and its grant type, or **Token Preview** fails with "Policy evaluation failed".
-</Note>
+    1. Go to **Security** > **API** > **Authorization Servers**, open the server whose **Issuer** the identity
+       provider uses, and select **Claims**.
+    2. Select **Add Claim**, or edit the `groups` claim if there is one already:
+       - **Name:** `groups`
+       - **Include in token type:** Access Token, Always
+       - **Value type:** Groups
+       - **Filter:** **Matches regex** `.*`, or a narrower filter (such as **Starts with** `ai-`) to send only the
+         groups keys use
+       - **Include in:** Any scope
+    3. Check it under **Token Preview**: pick an app, a user and the `openid` scope, select **Preview Token**, and
+       open the **token** tab. Its payload lists the user's groups under `groups`. The **id_token** tab has none: the
+       claim is in access tokens only.
+
+    **Starts with** `.*` matches no group, so the token carries none. An access policy on the server must also
+    allow the app and its grant type, or **Token Preview** fails with "Policy evaluation failed". A previewed token
+    has no signature, so it cannot be used to call the gateway.
+  </Tab>
+  <Tab title="Entra ID">
+    1. In the Microsoft Entra admin center, go to **App registrations** and open the app whose tokens callers send
+       (the one the provider's **audiences** names).
+    2. Select **Token configuration** > **Add groups claim**, choose the group types (for example **Groups assigned
+       to the application**), and include them in the **Access** token. {/* TODO verify: Entra's labels, and whether the groups claim in access tokens follows the API's app registration */}
+
+    Entra puts group **object IDs** in the token, not names, so enter the IDs in **Allowed groups**. A person in more
+    than 200 groups gets a link in place of the list, and is refused: limit the claim to the groups assigned to the
+    application.
+  </Tab>
+</Tabs>
 
 ### On MCP
 
