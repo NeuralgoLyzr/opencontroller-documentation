@@ -191,8 +191,8 @@ counts against the org's API requests for the day, which all its integrations sh
 for an org, whatever the number of agents. To change the interval, see
 [Scans and the scan schedule](/discover/scans).
 
-Eight sources are read per org: `agents`, `agent_registry`, `mcp_servers`, `access`, `settings`, `models`, `apps` and
-`prompt_templates`. A source the org does not have shows as **skipped**, not failed.
+Nine sources are read per org: `agents`, `agent_registry`, `mcp_servers`, `access`, `settings`, `models`, `apps`,
+`prompt_templates` and `security`. A source the org does not have shows as **skipped**, not failed.
 
 ## Read usage and spend (optional)
 
@@ -270,6 +270,8 @@ that case an org on conversations shows counts with no cost, because only the wa
   not have yet, such as today, is priced at the rate card until the wallet has it.
 - The wallet says how many credits an agent used. It does not name the model or the person. Spend divides each
   amount between that agent's usage of the same day, in proportion.
+- The wallet says what each amount is for. An amount for something that is not an agent, such as a prompt template,
+  is never put under an agent, even when the two have the same name.
 - An amount that matches no usage stays in the total, under no agent. **Sources** then shows how many amounts were
   left so. Spend never puts one agent's usage under another agent.
 - Usage that Salesforce marks as not billable costs nothing.
@@ -281,8 +283,9 @@ that case an org on conversations shows counts with no cost, because only the wa
 
 **Without a Digital Wallet**
 
-A usage type that the rate card does not cover is counted and costs nothing here. Usage that a user licence
-includes is not metered, and is left out.
+A usage type that the rate card has no rate for is counted and costs nothing here. **Sources** then shows how many
+totals are **unpriced**, so usage that Salesforce adds a new rate for does not read as free. Usage that a user
+licence includes is not metered, and is left out.
 
 ### Licences
 
@@ -301,7 +304,7 @@ person.
 | **Needs a permission**: access to Data Cloud and to its default data space | Do step 3 above. |
 | **Not set up**: Agentforce usage data in the org's Data Cloud | Do steps 1 and 2 above. |
 | The usage is read, and an org that pays shows only estimates | **Verify** says that the Digital Wallet is not read: do step 4 above. Then set the price of your plan. |
-| The usage is read, with a note that some rows are **unpriced** | The usage is on a plan with no price: Einstein Requests with no price set, conversations with no wallet to count them, or a plan that Spend does not know yet. Set the price. For a plan that Spend does not know, contact support. |
+| The usage is read, with a note that some rows are **unpriced** | The usage has no price: Einstein Requests with no price set, conversations with no wallet to count them, a plan that Spend does not know yet, or a usage type that the rate card has no rate for. Set the price of your plan. For a plan or a usage type that Spend does not know, contact support. |
 | The usage is read, with a note that some rows are **unattributed** | The wallet has amounts that match no usage of that agent and day. The totals are right. |
 
 Spend reads counts from the usage table only. It does not read the audit tables beside it, which hold the text of
@@ -315,12 +318,12 @@ anything up, with one exception: the Security Health Check needs one more permis
 | Policy | What it finds in Salesforce |
 |---|---|
 | **IAM-7** Agents running as a user who can read or change everything | An agent whose user holds an organization-wide permission, such as **Modify All Data** or **View All Data** |
-| **IAM-8** Apps whose tokens never expire, or that skip IP restrictions | An External Client App whose refresh token is valid until revoked, or whose policy relaxes IP restrictions |
+| **IAM-8** Apps whose tokens never expire, or that skip IP restrictions | An External Client App whose refresh token is valid until revoked, or whose policy relaxes IP restrictions, for every sign-in or only for some, such as for refresh tokens. Only a policy that enforces IP restrictions for every sign-in is not a finding |
 | **DAT-4** Trusted URLs that trust every site of a domain | A Trusted URL with a wildcard, such as `*.example.com` |
 | **RT-3** AI settings that let through what the platform holds back | Generative AI settings that allow unsafe changes to prompt template inputs, or beta models |
 | **GOV-7** Organizations whose platform calls their security settings a high risk | A Security Health Check with one or more high-risk settings. The finding names each one |
 | **OBS-3** Organizations that keep no record of what their AI did | An org that does not collect its AI audit data: **Audit and Feedback** is off |
-| **AGY-2** Generative agents with little or no instructions | An Agentforce agent whose subagents are told fewer than 100 characters in all |
+| **AGY-2** Generative agents with little or no instructions | An Agentforce agent whose subagents are told fewer than 100 characters in all, or that has no subagent |
 | **EXP-1**, **IAM-2**, **DAT-2**, **SUP-1**, **SUP-2**, **GOV-1**, **GOV-2** | As for every cloud: an MCP server with no sign-in, agents that share one user, a credential in instructions, an MCP server outside the registry or without TLS, shadow assets, and assets with no owner |
 
 To read the **Security Health Check**, add the system permission **View Health Check** to the integration user's
@@ -328,8 +331,13 @@ permission set. It reads the score and the list of settings, and changes nothing
 read, **GOV-7** finds nothing, and the **Security settings** check of **Verify** says that the Health Check is not
 read. {/* TODO verify: the Health Check read on an org where the integration user holds View Health Check */}
 
+A policy says nothing about what a scan cannot read. **AGY-2** judges an agent only where the org shows the
+integration user the agent's own subagents, the subagents it shares with other agents, and what each is told.
+**IAM-7** judges an agent only where the org shows the permission sets its user holds.
+
 Posture does not judge these:
 
+- **An Einstein Bot's instructions.** A bot follows a script, so **AGY-2** does not apply to it.
 - **Whether the agent's calls go through the LLM Gateway, and whether OpenController traces it.** Salesforce runs
   an Agentforce agent's model calls itself, so those policies do not apply.
 - **The Trust Layer's data masking and toxicity settings.** Salesforce serves them through no API.
@@ -390,8 +398,8 @@ Salesforce at once, and is kept in the asset's **Change history** and the [audit
 
 | Asset | Action | What runs in Salesforce |
 |---|---|---|
-| Agentforce agent | **Block** | Deactivates the agent's active version, as Agentforce Studio does. Nobody can talk to the agent, in any channel. OpenController keeps which version was active |
-| Agentforce agent | **Unblock** | Activates that same version again, not a later one nobody had activated. Only for an agent OpenController blocked |
+| Agentforce agent | **Block** | Deactivates the agent's active version, as Agentforce Studio does. Nobody can talk to the agent, in any channel |
+| Agentforce agent | **Unblock** | Activates the version that the block deactivated, not a later one nobody had activated. Only for an agent OpenController blocked, and only while nobody has changed the agent's versions in Salesforce since. See [When Unblock is offered](#when-unblock-is-offered) |
 | Agentforce agent | **Share** | Grants the agent to a **permission set**. Everyone who holds the set can use the agent. Salesforce grants an agent to permission sets only, never to a person |
 | Agentforce agent | **Remove** | Deletes that grant. People who hold another permission set or a profile that grants the agent can still use it |
 | User | **Freeze** | Freezes the user's sign-in. A service agent that runs as it stops answering. The user's permission sets and records stay. OpenController's own control user is never frozen |
@@ -409,6 +417,23 @@ runs, an agent of another provider and an Einstein Bot take no action from OpenC
 
 Activating or deactivating a prompt template is not part of this integration. In Salesforce that is a metadata
 deployment, not an action on one asset. Do it in Prompt Builder.
+
+### When Unblock is offered
+
+OpenController keeps no record of its own of a block. Salesforce records who changed each version of an agent last,
+and when. An agent shows as blocked while the last change to its versions is a deactivation by the control user.
+**Unblock** then activates that version. {/* TODO verify: block and unblock one test agent on an org, with the version read from Salesforce's own record */}
+
+**Unblock** is not offered for these agents. Activate the version you want in Agentforce Studio:
+
+- An agent that someone deactivated in Salesforce.
+- An agent that someone activated and deactivated again after the block.
+- An agent with a version that was published after the block.
+
+<Warning>
+Do not sign in to Agentforce Studio as the control user. Salesforce tells a block from a person's change by who made
+it, so a version that someone deactivates as the control user shows as blocked by OpenController.
+</Warning>
 
 <Note>
 The MCP server actions use Salesforce's API Catalog, which is in preview at Salesforce. They need **Customize
@@ -429,6 +454,10 @@ link to what stops it. It keeps its own status.
 | An **agent** (blocked, deactivated, or never activated) | The agent's own actions |
 | An **MCP server** (not connected) | Each action that calls one of its tools |
 | A **prompt template** (not active) | Each action that runs it |
+
+An action that several agents share is one asset. The org's generative AI, an MCP server or a prompt template stops
+it for all of them. One agent's user, or one agent with no active version, stops it only when it is stopped in every
+agent that has it. While one agent can run the action, it does not show **Stopped**.
 
 Blocking an agent changes nothing else. The MCP servers, prompt templates and permission sets it uses, and the user it
 runs as, stay as they are, because other agents may use them.
