@@ -38,6 +38,7 @@ The same refusal is in **Traffic** > **Requests**: select the call to see its st
 | `446` `content_policy_blocked` | A [content rule](/llm-gateway/protect/content-rules) blocked the prompt or the answer | Remove the content the rule names |
 | `403` `llm_policy_denied` | An [LLM policy](/llm-gateway/protect/llm-policies) does not allow this call | Ask an admin which policy applies |
 | `401` `identity_token_required` | The key requires a sign-in token | Send it as `Authorization: Bearer <token>` |
+| `403` `identity_group_not_allowed` | The token is valid, but you are in none of the key's [Allowed groups](/llm-gateway/access-and-spend/callers-sign-in#allow-only-some-groups) | Ask an admin to add you to an allowed group, then get a new token |
 
 
 ## Retry or not
