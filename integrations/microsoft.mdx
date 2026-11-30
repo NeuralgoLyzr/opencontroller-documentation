@@ -24,7 +24,8 @@ on the subscriptions.
   content filters.
 - **[Shadow AI](/discover/shadow-ai) and [People](/discover/people-and-spend):** who each agent is shared with: owners
   and co-authors of Copilot Studio agents, users of Foundry agents, and who an Agent 365 catalog agent is shared with.
-- **[Spend](/discover/people-and-spend):** Microsoft 365 licences and who uses them, and the daily cost of Azure AI services.
+- **[Spend](/discover/people-and-spend):** Microsoft 365 licences and who uses them, the daily cost of Azure AI
+  services, and [Copilot Credits](#copilot-credits) by agent, flow and feature.
 - **Control (optional):** share and remove access to agents, quarantine, block and delete them, turn Entra agent
   identities' sign-in off and on and delete them, and route Foundry prompt agents through the
   [LLM gateway](/llm-gateway/overview).
@@ -108,6 +109,37 @@ memory for about an hour and never stored; a sign-in must come back within 10 mi
 Only the organization's and partners' catalog agents can be shared. Agent Builder agents and Microsoft's own agents can
 only be blocked.
 
+## Copilot Credits
+
+Copilot Credits pay for Copilot Studio agents, their agent flows, Cowork and the other Microsoft 365 Copilot
+experiences billed by use. Spend reads them by day, environment, agent or flow, and feature, for the last four weeks.
+
+Microsoft gives these reports only to a signed-in **Global**, **Power Platform** or **Dynamics 365** administrator,
+never to an app. So Spend reads them when an administrator asks, not on its schedule:
+
+1. Go to **Spend** > **Sources**. Each Microsoft tenant has a row under **Copilot Credits**.
+2. Select **Sign in to Microsoft to read**, and sign in as one of those administrators.
+3. Select **Read Copilot Credits**. The read runs in the background and takes a few minutes. Its row under
+   **Sources** says how it went.
+
+Read at least every four weeks: Microsoft keeps only the last 30 days.
+
+The sign-in goes through the **read app**, not the control app, and asks for **Power Platform API** >
+**Licensing.BillingPolicies.Read**. Add the redirect URI to the read app: **Authentication** > **Add a platform** >
+**Web**, `<console address>/setup/microsoft/admin-callback`. As with the sign-ins above, the token is kept in memory
+for about an hour and never stored. Starting a sign-in needs a role that can act on assets; reading needs
+**Operator**.
+
+How the credits are counted:
+
+- **Pay-as-you-go** credits are billed to an Azure subscription, so **Azure AI costs** already holds their bill
+  (`Microsoft Copilot Studio`). They are not counted again.
+- **Prepaid pack** credits are billed nowhere Spend reads. Each day's are an **estimated** row, **Copilot Credits**,
+  priced at the pack price: $200 for 25,000 credits.
+- Each agent's and flow's credits say whose the spend was. They are priced at their environment's rate that day,
+  between the pack price and the pay-as-you-go price of $0.01 a credit. They are linked to the agent or flow in the
+  inventory, so its page shows what it cost.
+
 <Tip>
 If **Power Platform API** is not in the list of APIs, register it in the tenant once:
 `az ad sp create --id 8578e004-a5c6-46e7-913e-12f58912df43`.
@@ -161,7 +193,8 @@ are kept in your secrets manager and never shown again.
 ### Where the apps connect
 
 Only Microsoft's own endpoints: `login.microsoftonline.com`, `management.azure.com`, `graph.microsoft.com`,
-`globaldisco.crm.dynamics.com` (to find environments), `api.powerplatform.com` (quarantine and delete), and the
+`globaldisco.crm.dynamics.com` (to find environments), `api.powerplatform.com` (quarantine, delete and Copilot
+Credits), and the
 tenant's Dataverse and Foundry endpoints. Each app's secret is kept in your secrets manager, never returned and never
 logged.
 
