@@ -23,8 +23,8 @@ calls a model. Individual accounts have no Admin API.
   Cowork, Claude in Slack), model and line, each member's share of it, and a seat per member with when they last used
   Claude. See [Connect Claude Enterprise](#connect-claude-enterprise).
 
-To call Claude models through the [LLM gateway](/secure/gateway-overview), add Anthropic as a gateway provider instead
-([Providers and routing](/secure/routing-and-mcp)).
+To call Claude models through the [LLM gateway](/llm-gateway/overview), add Anthropic as a gateway provider instead
+([Providers and routing](/llm-gateway/routing/routing-rules)).
 
 ## Connect an Anthropic organization
 
@@ -70,33 +70,46 @@ Enterprise** (or both) under what the organization uses.
 <Steps>
   <Step title="Create the read key">
     In claude.ai, as the **Primary Owner**, go to **Organization settings** > **API** > **Create key**, name it
-    `opencontroller-read`, and give it the read scopes: `read:members`, `read:rbac_groups`, `read:plugins`,
-    `read:claude_tag`, `read:analytics`, `read:compliance_activities`, `read:spend_limits`. The key starts with
-    `sk-ant-api01`, and is shown once. Enable the Analytics API for the organization on the same page.
+    `opencontroller-read`, and give it the read scopes: `read:members`, `read:plugins`, `read:claude_tag`,
+    `read:analytics`, `read:compliance_activities`, `read:spend_limits`. The key starts with `sk-ant-api01`, and is
+    shown once. Enable the Analytics API for the organization on the same page.
 
-    `read:rbac_groups` is only on a key made for **all linked organizations**: a key made for one organization reads
-    everything but groups. An organization without Claude in Slack need not grant `read:claude_tag`.
+    An organization without Claude in Slack need not grant `read:claude_tag`.
+  </Step>
+  <Step title="Create the groups key (optional)">
+    Groups are read with a key of their own. claude.ai does not let `read:rbac_groups` share a key with the read
+    scopes: when you choose it, the others turn off.
+
+    On the same page, select **Create key** again, name it `opencontroller-groups`, make it for **all linked
+    organizations**, and give it `read:rbac_groups` alone.
+
+    Without this key, groups are not read. Everything else is.
   </Step>
   <Step title="Connect it">
-    Fill in the Enterprise **Organization ID** (under **Organization settings** > **Organization**) and the **Read
-    key**, and select **Connect**. The key goes to your secrets manager and cannot be read back.
+    Fill in the Enterprise **Organization ID** (under **Organization settings** > **Organization**), the **Read key**
+    and, to read groups, the **Groups key (optional)**. Select **Connect**. The keys go to your secrets manager and
+    cannot be read back.
   </Step>
   <Step title="Verify">
-    Verify signs in with the key, confirms the organization where the API says whose key it is, and tries one read per
-    scope: members, groups, plugins, Claude in Slack, analytics, usage and cost, compliance activity and spend limits.
-    A missing scope is named, with the scopes the key has. **Groups**, **Claude in Slack**, **Usage and cost** and
-    **Compliance activity** are optional: a note says why a key may lack each, and the connection still verifies.
+    Verify signs in with the read key, confirms the organization where the API says whose key it is, and tries one
+    read per scope: members, plugins, Claude in Slack, analytics, usage and cost, compliance activity and spend
+    limits. It reads groups with the groups key. A missing scope is named, with the scopes the key has.
+
+    **Claude in Slack**, **Usage and cost** and **Compliance activity** are optional: a note says why a key may lack
+    each, and the connection still verifies. Without a groups key, **Groups** is a note too: it says groups are not
+    read.
   </Step>
 </Steps>
 
 ### What a scan reads
 
-Eight sources, each a scope the key may lack on its own, so a key without groups still leaves the members reported.
+Eight sources with a groups key, seven without. Each is read on its own, so one that fails leaves the others
+reported.
 
 | In Claude Enterprise | In the inventory |
 |---|---|
 | Members: email, name, role, when added | Identities (type `user`). |
-| Groups, made in claude.ai or by SCIM, with the custom roles they grant | Identities (type `group`) that **contain** their members and **grant** their roles. A group whose roles the API could not read for the moment is read again before it is reported. |
+| Groups, made in claude.ai or by SCIM, with the custom roles they grant. Read with the groups key | Identities (type `group`) that **contain** their members and **grant** their roles. A group whose roles the API could not read for the moment is read again before it is reported. |
 | Custom roles, made in claude.ai or by Anthropic, and what each grants | Identities (type `role`): the product features its holders may use (`chat`, `claude_code`…), or a blanket grant of every feature (`all`) or every generally available one (`all_ga`), which covers no model access, no admin-panel permission and not `inference_hooks_inspection`; the admin-panel permissions (`permission_…`); and what may be done with connectors, each connector tool with its action, and the OAuth scopes of each connector the role may be given. A `managed` member's permissions are those of the roles their groups grant. Roles are read with `read:members`, so a key made for one organization reads them, where it cannot read groups. |
 | Plugins: description, version, marketplace, served and latest version, components, reach, content scan, who made them (a member or an Admin API key), and how the organization and each group install them | Skills. How the organization installs one is its status (`required`, `auto_install`, `available`, `not_available`); only `not_available` keeps it from everyone, and each group allowed it **can use** it. Each MCP server among its components is an MCP server the plugin **contains**; its marketplace, the organization's or a member's personal one, is a registry that **contains** it, with how its last synchronization from its repository went. |
 | Connectors and projects, as of the latest day the analytics have | MCP servers and knowledge bases, with that day and how many people used them. The analytics run a day or two behind; a scan reads one day, the latest the API has. A count the analytics cannot state (a breakdown not enabled for the organization) is left out, not written as 0. |
@@ -118,7 +131,7 @@ The analytics begin on 2026-01-01, run a few hours behind, and can be revised fo
 A plan bought through AWS Marketplace is billed by AWS, monthly in arrears, at the same rates: the bill read here is
 what that invoice adds up.
 
-To change the keys, remove the connection and connect it again.
+To change the keys, or to add a groups key to a connection that has none, remove the connection and connect it again.
 
 ## Permissions it uses
 
@@ -135,8 +148,8 @@ An Admin API key reads the whole organization; there is no narrower one. OpenCon
 | `/v1/organizations/cost_report` | The bill by day, workspace and line item. |
 | `/v1/organizations/usage_report/claude_code` | Claude Code use by person or API key, one day per request. |
 
-With an Enterprise key, by its scopes: `/v1/organizations/users`, `/rbac_groups` (each group's `/members`, and a group
-again when its roles were not available), `/rbac_roles` (and each role's `/permissions`), `/plugins` (and each plugin's `/installation_settings`), `/plugin_marketplaces`, `/analytics/connectors`, `/analytics/apps/chat/projects`,
+With the Enterprise groups key: `/v1/organizations/rbac_groups` (each group's `/members`, and a group again when its
+roles were not available). With the Enterprise read key, by its scopes: `/v1/organizations/users`, `/rbac_roles` (and each role's `/permissions`), `/plugins` (and each plugin's `/installation_settings`), `/plugin_marketplaces`, `/analytics/connectors`, `/analytics/apps/chat/projects`,
 `/claude_tag/slack_workspaces` and `/claude_tag/slack_channels`, `/analytics/usage` and `/analytics/cost` (the bill, the
 seats' activity and the models in use), and for Verify one read each of `/analytics/summaries`,
 `/spend_limits/effective` and `/v1/compliance/activities`.
