@@ -79,7 +79,9 @@ A key that requires sign-in refuses a call with no token, or with a token that n
     Select **Create**. The provider shows in the list with its switch under **On**.
   </Step>
   <Step title="Require it on a virtual key">
-    Go to **LLM Gateway** > **Virtual Keys**, open the key's menu (**⋯**) and select **Edit**. Under **Callers sign in with**, switch on the new provider, then select **Save**. See [Virtual keys](/llm-gateway/access-and-spend/virtual-keys#create-a-key).
+    Go to **LLM Gateway** > **Virtual Keys**, open the key's menu (**⋯**) and select **Edit**. Under **Callers sign in with**, switch on the new provider. To let in only some of its users, enter their groups in **Allowed groups**, comma-separated, for example `ai-team`; leave it empty to let in everyone the provider signs in. Then select **Save**. See [Virtual keys](/llm-gateway/access-and-spend/virtual-keys#create-a-key).
+
+    Allowed groups are read from each caller's access token, so the provider must put them there. See [Allow only some groups](/llm-gateway/access-and-spend/callers-sign-in#allow-only-some-groups).
   </Step>
   <Step title="Send the token with each call">
     Each caller sends the key and their token:
@@ -100,6 +102,7 @@ A key that requires sign-in refuses a call with no token, or with a token that n
 - In the virtual key's form, the provider shows under **Callers sign in with** with its issuer next to it.
 - A call with a valid token succeeds and shows in [Logs](/llm-gateway/monitor/logs).
 - A call with no token is refused with `identity_token_required`.
+- With **Allowed groups** set, a caller in none of them is refused with `403` `identity_group_not_allowed`.
 - When a content rule blocks or redacts one of the calls, [Guardrail violations](/secure/who-trips/violations) shows it under the caller's user, not under **No user**.
 
 ## Edit, turn off or delete

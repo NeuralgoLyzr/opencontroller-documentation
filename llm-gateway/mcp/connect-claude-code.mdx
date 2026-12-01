@@ -66,9 +66,18 @@ The first time the editor connects, a browser opens on Rekori's consent page:
 - **Continue as Alice**: the editor acts as the signed-in person. The person needs a virtual key bound to them;
   Rekori uses that key's tools, limits and budget.
 - **Virtual Key** > **Connect with key**: the editor acts as that key. If the key belongs to a person, they must sign
-  in as that person.
+  in as that person. If the key has **Callers sign in with** turned on, the person first selects **Sign in to
+  continue** and signs in with one of its identity providers, and must be in one of its
+  [Allowed groups](/llm-gateway/access-and-spend/callers-sign-in#allow-only-some-groups) when it has some.
 
 The link expires after 5 minutes. After approval, the editor gets a token that lasts 10 minutes and renews itself.
+
+<Note>
+If the page says **This link is no longer valid** as soon as it opens, it opened in a browser tab with no console
+sign-in while **Allow Temp Token Auth Links** is off. The console keeps an identity-provider sign-in per tab, so a
+new tab starts signed out. Turn on **Allow Temp Token Auth Links** under **Tools** > **Settings**, then connect again
+from the editor: the page opens and offers **Sign in to continue**.
+</Note>
 
 <Note>
 Signing in as the person matters for [per-user sign-in](/llm-gateway/mcp/per-user-sign-in): tools then use that person's own
