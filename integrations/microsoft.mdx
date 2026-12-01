@@ -136,9 +136,15 @@ How the credits are counted:
   (`Microsoft Copilot Studio`). They are not counted again.
 - **Prepaid pack** credits are billed nowhere Spend reads. Each day's are an **estimated** row, **Copilot Credits**,
   priced at the pack price: $200 for 25,000 credits.
+- A pack is billed whole each month, used or not. The estimate is what was used of the packs, at their price per
+  credit, not what was bought. Packs belong to the tenant and to no one person, so licences never count them.
 - Each agent's and flow's credits say whose the spend was. They are split as their environment's were that day:
-  the **prepaid** tier at the pack price, the **pay-as-you-go** tier at $0.01 a credit. They are linked to the agent
-  or flow in the inventory, so its page, and **Top agents, models and keys** on **Spend**, show what it cost.
+  the **prepaid** tier at the pack price, the **pay-as-you-go** tier at $0.01 a credit. A day the billing report does
+  not have yet counts as pay-as-you-go. They are linked to the agent or flow in the inventory, so its page, and
+  **Top agents, models and keys** on **Spend**, show what it cost. Linking agents needs the Entra role **AI Reader**
+  on the read app. Without it, the credits are read, the agents are not linked, and **Sources** says what to grant.
+- If Microsoft renames a column the reports are read by, the read fails and names the columns it found. It never
+  reads as no credits.
 
 <Tip>
 If **Power Platform API** is not in the list of APIs, register it in the tenant once:
