@@ -25,8 +25,9 @@ on the subscriptions.
 - **[Shadow AI](/discover/shadow-ai) and [People](/discover/people-and-spend):** who each agent is shared with: owners
   and co-authors of Copilot Studio agents, users of Foundry agents, and who an Agent 365 catalog agent is shared with.
 - **[Spend](/discover/people-and-spend):** Microsoft 365 licences and who uses them, the daily cost of Azure AI
-  services by meter, with what each metered, and each Foundry deployment's share of its account's bill, and
-  [Copilot Credits](#copilot-credits) by agent, flow and feature.
+  services by meter, with what each metered, and each Foundry deployment's share of its account's bill,
+  [Copilot Credits](#copilot-credits) by agent, flow and feature, and Copilot Credits by person and by service
+  (Cowork, Work IQ) with the spending policies' limits.
 - **Control (optional):** share and remove access to agents, quarantine, block and delete them, turn Entra agent
   identities' sign-in off and on and delete them, and route Foundry prompt agents through the
   [LLM gateway](/llm-gateway/overview).
@@ -154,6 +155,16 @@ If **Power Platform API** is not in the list of APIs, register it in the tenant 
 `az ad sp create --id 8578e004-a5c6-46e7-913e-12f58912df43`.
 </Tip>
 
+### By person
+
+Credits by agent say nothing of who spent them. For the Microsoft 365 Copilot experiences billed by use, Cowork and
+Work IQ among them, Spend also reads each person's and each service's credits by day, on its schedule, through
+Microsoft Graph's Copilot cost management API, with the read app alone. These show on **People** (what each person
+used, split between the prepaid packs and pay-as-you-go as the month's funding was) and under **Cowork** and
+**Work IQ** on Spend; each enabled spending policy's monthly limit shows as the tenant's limit. Microsoft gives these
+by person and by service, never by agent, and never a price: credits are priced at the pack price and $0.01, as
+above. The API is in Graph's beta.
+
 ## Permissions it uses
 
 Every read permission is optional except signing in: what is not granted is refused on its own. Graph permissions are
@@ -165,6 +176,7 @@ application permissions with admin consent.
 |---|---|
 | Azure **Reader** on the subscriptions or a management group | Subscriptions; Foundry accounts and projects; who may use a Foundry project; agent-to-agent connections |
 | Azure **Foundry User** on the Foundry resources | Foundry agents (the data plane) |
+| Graph **CopilotCostManagement-UserData.Read.All** and **CopilotCostManagement-Reports.Read.All** (application), and **CopilotCostManagement-Policy.Read.All** for the spending policies | Copilot Credits by person and by service, read every day. Microsoft says these may not show in the permission picker yet; add them to the manifest by id. |
 | Azure **Cost Management Reader** on each subscription | Azure AI costs, for Spend: each AI service's bill by resource and meter, with the quantity metered, and each Foundry deployment's share of its account's bill, from the `deployment` tag Foundry puts on a model's charges. A subscription without it is skipped and named. |
 | Entra role **AI Reader** | Copilot Studio inventory |
 | Dataverse **application user** in each environment | Copilot Studio agents, their components and flows, teams and users, and who each agent is shared with |
