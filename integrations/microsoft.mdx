@@ -25,7 +25,8 @@ on the subscriptions.
 - **[Shadow AI](/discover/shadow-ai) and [People](/discover/people-and-spend):** who each agent is shared with: owners
   and co-authors of Copilot Studio agents, users of Foundry agents, and who an Agent 365 catalog agent is shared with.
 - **[Spend](/discover/people-and-spend):** Microsoft 365 licences and who uses them, the daily cost of Azure AI
-  services, and [Copilot Credits](#copilot-credits) by agent, flow and feature.
+  services by meter, with what each metered, and each Foundry deployment's share of its account's bill, and
+  [Copilot Credits](#copilot-credits) by agent, flow and feature.
 - **Control (optional):** share and remove access to agents, quarantine, block and delete them, turn Entra agent
   identities' sign-in off and on and delete them, and route Foundry prompt agents through the
   [LLM gateway](/llm-gateway/overview).
@@ -162,7 +163,7 @@ application permissions with admin consent.
 |---|---|
 | Azure **Reader** on the subscriptions or a management group | Subscriptions; Foundry accounts and projects; who may use a Foundry project; agent-to-agent connections |
 | Azure **Foundry User** on the Foundry resources | Foundry agents (the data plane) |
-| Azure **Cost Management Reader** on each subscription | Azure AI costs, for Spend. A subscription without it is skipped and named. |
+| Azure **Cost Management Reader** on each subscription | Azure AI costs, for Spend: each AI service's bill by resource and meter, with the quantity metered, and each Foundry deployment's share of its account's bill, from the `deployment` tag Foundry puts on a model's charges. A subscription without it is skipped and named. |
 | Entra role **AI Reader** | Copilot Studio inventory |
 | Dataverse **application user** in each environment | Copilot Studio agents, their components and flows, teams and users, and who each agent is shared with |
 | Graph **CopilotPackages.Read.All** | The Agent 365 catalog. Needs an Agent 365 license. |
