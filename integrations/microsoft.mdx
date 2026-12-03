@@ -177,6 +177,11 @@ may use it, the Entra groups its policies give it to or everyone in the tenant, 
 access or for more credits and wait. While people have asked for it and no policy selects it, it shows as
 **requested**. Its Cowork credits are its spend, so its page shows what it cost and who used it.
 
+To turn Cowork off for everyone, select **Turn off** on its page: Cowork is turned off in every spending policy that
+selects it, and its policies, groups and limits are kept. **Turn on** gives it back where the policy itself is on.
+This is done as the control app, which needs **CopilotCostManagement-Policy.ReadWrite.All**. Who has Cowork, everyone
+or a policy's groups, is changed in the Microsoft 365 admin center.
+
 Cowork's plugins are in the inventory too, as **Cowork plugin**: the Agent 365 catalog's packages of skills and
 connectors (Microsoft 365 admin center > **Agents** > **Tools**), each a skill, or a tool where it holds connectors
 alone, used by Copilot Cowork. Block one, or deploy it to people and groups, as you would a catalog agent.
@@ -216,6 +221,7 @@ application permissions with admin consent.
 | Disable and enable Foundry hosted agents; delete Foundry agents | **Foundry User** on the Foundry resource. Disabling and enabling a hosted agent also needs Graph **AgentIdentity.EnableDisable.All**, for its Entra agent identity's sign-in. |
 | Disable and enable an Entra agent identity's sign-in | Graph **AgentIdentity.EnableDisable.All** |
 | Delete an Entra agent identity | Graph **AgentIdentity.DeleteRestore.All** |
+| Turn Copilot Cowork off and on (**Turn off** and **Turn on** on its page, in every spending policy that selects it) | Graph **CopilotCostManagement-Policy.ReadWrite.All**. It may not show in the permission picker yet; add it to the manifest by id. |
 | Share Foundry agents | **Role Based Access Control Administrator** on the Foundry project, conditioned to assign only **Foundry Agent Consumer** |
 | Route Foundry prompt agents through the LLM gateway | `Microsoft.CognitiveServices/accounts/projects/connections/read`, `/write` and `/delete`, and **Foundry User** |
 | Delete a Foundry agent's Bot Service too (**Delete with cascade**) | `Microsoft.BotService/botServices/read` and `/delete` (or Contributor) on the bot's resource group, and **Reader** |
