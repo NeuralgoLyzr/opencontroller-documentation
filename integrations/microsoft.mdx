@@ -165,8 +165,11 @@ Microsoft Graph's Copilot cost management API, with the read app alone. Each per
 services they used that day, so Spend's **Copilot Credits** panel shows what Cowork, Work IQ and the others spent and
 who used each, and **People** shows what each person used. Both split the credits between the prepaid packs and
 pay-as-you-go as the month's funding was. Each enabled spending policy's monthly limit shows as the tenant's limit.
-Microsoft gives these by person and by service, never by agent, and never a price: credits are priced at the pack
-price and $0.01, as above. The API is in Graph's beta.
+Microsoft gives these by person and by service, never by agent, and never a price. Prepaid credits are priced at the
+pack price. Pay-as-you-go credits are priced at what your Azure bill says they cost that month, your negotiated rate:
+the **Pay As You Go Copilot Credit** meter on the Power Platform accounts your spending policies bill to, read with
+**Cost Management Reader** on their subscriptions. Without that bill, they are priced at $0.01. The API is in Graph's
+beta.
 
 Cowork is also in the [AI Inventory](/discover/ai-inventory), as the agent **Copilot Cowork**, once a spending policy
 selects it: **enabled** while an enabled policy grants it, with those policies and how they bill. Its page shows who
