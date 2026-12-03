@@ -63,7 +63,8 @@ Discovery never reads conversations, transcripts or message content.
     | **Copilot Studio sharing** | The read app as an **application user** in each Power Platform environment. **System Administrator** works; a read-only role is enough if it reads Copilot, Copilot component, Process, Team and User. | Power Platform admin center > **Environments** > the environment > **Settings** > **Users + permissions** > **Application users** |
     | **Agent 365 catalog** | Graph application permission **CopilotPackages.Read.All**, with admin consent. Needs an Agent 365 license. | Entra ID > **App registrations** > the app > **API permissions** |
     | **Agent identities** | Graph application permission **AgentIdentity.Read.All**, with admin consent | Same |
-    | **Copilot Cowork** | Graph application permission **CopilotCostManagement-Policy.Read.All**, with admin consent. It may not show in the permission picker yet; add it to the manifest by id. | Same |
+    | **Copilot Cowork** | Graph application permissions **CopilotCostManagement-Policy.Read.All**, and **CopilotCostManagement-Assignment.Read.All** for who may use it, with admin consent. They may not show in the permission picker yet; add them to the manifest by id. | Same |
+    | **Copilot Cowork requests** | Graph application permission **CopilotCostManagement-CreditReq.Read.All**, with admin consent | Same |
 
     For people and spend, also see [Permissions it uses](#permissions-it-uses).
 
@@ -168,9 +169,10 @@ Microsoft gives these by person and by service, never by agent, and never a pric
 price and $0.01, as above. The API is in Graph's beta.
 
 Cowork is also in the [AI Inventory](/discover/ai-inventory), as the agent **Copilot Cowork**, once a spending policy
-selects it: **enabled** while an enabled policy grants it, with those policies and how they bill. Its Cowork credits
-are its spend, so its page shows what it cost and who used it. Reading the policies needs
-**CopilotCostManagement-Policy.Read.All**.
+selects it: **enabled** while an enabled policy grants it, with those policies and how they bill. Its page shows who
+may use it, the Entra groups its policies give it to or everyone in the tenant, and how many people have asked for
+access or for more credits and wait. While people have asked for it and no policy selects it, it shows as
+**requested**. Its Cowork credits are its spend, so its page shows what it cost and who used it.
 
 ## Permissions it uses
 
@@ -190,6 +192,8 @@ application permissions with admin consent.
 | Graph **CopilotPackages.Read.All** | The Agent 365 catalog. Needs an Agent 365 license. |
 | Graph **AgentIdentity.Read.All** | Entra agent identities |
 | Graph **CopilotCostManagement-Policy.Read.All** | Copilot Cowork, from the spending policies that select it, and the policies' limits for Spend |
+| Graph **CopilotCostManagement-Assignment.Read.All** | Who may use Copilot Cowork: the groups its spending policies are assigned |
+| Graph **CopilotCostManagement-CreditReq.Read.All** | Who has asked for Copilot Cowork, or for more credits, and waits |
 | Graph **User.Read.All** | Owners and people agents are shared with, and the licence holders for Spend |
 | Graph **GroupMember.Read.All** | Groups agents are shared with, and their member counts |
 | Graph **LicenseAssignment.Read.All** (or **Organization.Read.All**) | Licences, for Spend |
