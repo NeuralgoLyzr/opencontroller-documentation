@@ -20,8 +20,8 @@ on the subscriptions.
 ## What it unlocks
 
 - **[AI Inventory](/discover/ai-inventory):** Copilot Studio agents, Microsoft 365 Copilot Agent Builder agents,
-  the Agent 365 catalog, Entra agent identities, Copilot Cowork and its plugins, and Azure AI Foundry projects and
-  agents with their models, tools and content filters.
+  the Agent 365 catalog, Entra agent identities, Copilot Cowork, and Azure AI Foundry projects and agents with their
+  models, tools and content filters.
 - **[Shadow AI](/discover/shadow-ai) and [People](/discover/people-and-spend):** who each agent is shared with: owners
   and co-authors of Copilot Studio agents, users of Foundry agents, and who an Agent 365 catalog agent is shared with.
 - **[Spend](/discover/people-and-spend):** Microsoft 365 licences and who uses them, the daily cost of Azure AI
@@ -102,7 +102,7 @@ Microsoft takes some changes only from a signed-in administrator, never from an 
 | Change | Who signs in | Delegated permission |
 |---|---|---|
 | Quarantine a Copilot Studio agent; delete an Agent Builder agent | A Global, AI or Power Platform administrator | **Power Platform API** > **CopilotStudio.AdminActions.Invoke** |
-| Block an Agent 365 catalog agent or Cowork plugin, or share one | An AI or Global administrator, with an Agent 365 license | **Microsoft Graph** > **CopilotPackages.ReadWrite.All** |
+| Block an Agent 365 catalog agent, or share one | An AI or Global administrator, with an Agent 365 license | **Microsoft Graph** > **CopilotPackages.ReadWrite.All** |
 
 The administrator signs in through the control app from the agent's page, or from the tenant's row on
 **Integrations** (one sign-in per API). Add a redirect URI to the control app: **Authentication** > **Add a platform** >
@@ -182,10 +182,6 @@ selects it, and its policies, groups and limits are kept. **Turn on** gives it b
 This is done as the control app, which needs **CopilotCostManagement-Policy.ReadWrite.All**. Who has Cowork, everyone
 or a policy's groups, is changed in the Microsoft 365 admin center.
 
-Cowork's plugins are in the inventory too, as **Cowork plugin**: the Agent 365 catalog's packages of skills and
-connectors (Microsoft 365 admin center > **Agents** > **Tools**), each a skill, or a tool where it holds connectors
-alone, used by Copilot Cowork. Block one, or deploy it to people and groups, as you would a catalog agent.
-
 ## Permissions it uses
 
 Every read permission is optional except signing in: what is not granted is refused on its own. Graph permissions are
@@ -201,7 +197,7 @@ application permissions with admin consent.
 | Azure **Cost Management Reader** on each subscription | Azure AI costs, for Spend: each AI service's bill by resource and meter, with the quantity metered, and each Foundry deployment's share of its account's bill, from the `deployment` tag Foundry puts on a model's charges. A subscription without it is skipped and named. |
 | Entra role **AI Reader** | Copilot Studio inventory |
 | Dataverse **application user** in each environment | Copilot Studio agents, their components and flows, teams and users, and who each agent is shared with |
-| Graph **CopilotPackages.Read.All** | The Agent 365 catalog, and Cowork's plugins in it. Needs an Agent 365 license. |
+| Graph **CopilotPackages.Read.All** | The Agent 365 catalog. Needs an Agent 365 license. |
 | Graph **AgentIdentity.Read.All** | Entra agent identities |
 | Graph **CopilotCostManagement-Policy.Read.All** | Copilot Cowork, from the spending policies that select it, and the policies' limits for Spend |
 | Graph **CopilotCostManagement-Assignment.Read.All** | Who may use Copilot Cowork: the groups its spending policies are assigned |
