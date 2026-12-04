@@ -20,12 +20,14 @@ on the subscriptions.
 ## What it unlocks
 
 - **[AI Inventory](/discover/ai-inventory):** Copilot Studio agents, Microsoft 365 Copilot Agent Builder agents,
-  the Agent 365 catalog, Entra agent identities, and Azure AI Foundry projects and agents with their models, tools and
-  content filters.
+  the Agent 365 catalog, Entra agent identities, Copilot Cowork, and Azure AI Foundry projects and agents with their
+  models, tools and content filters.
 - **[Shadow AI](/discover/shadow-ai) and [People](/discover/people-and-spend):** who each agent is shared with: owners
   and co-authors of Copilot Studio agents, users of Foundry agents, and who an Agent 365 catalog agent is shared with.
 - **[Spend](/discover/people-and-spend):** Microsoft 365 licences and who uses them, the daily cost of Azure AI
-  services, and [Copilot Credits](#copilot-credits) by agent, flow and feature.
+  services by meter, with what each metered, and each Foundry deployment's share of its account's bill,
+  [Copilot Credits](#copilot-credits) by agent, flow and feature, and Copilot Credits by person and by service
+  (Cowork, Work IQ) with the spending policies' limits.
 - **Control (optional):** share and remove access to agents, quarantine, block and delete them, turn Entra agent
   identities' sign-in off and on and delete them, and route Foundry prompt agents through the
   [LLM gateway](/llm-gateway/overview).
@@ -61,6 +63,8 @@ Discovery never reads conversations, transcripts or message content.
     | **Copilot Studio sharing** | The read app as an **application user** in each Power Platform environment. **System Administrator** works; a read-only role is enough if it reads Copilot, Copilot component, Process, Team and User. | Power Platform admin center > **Environments** > the environment > **Settings** > **Users + permissions** > **Application users** |
     | **Agent 365 catalog** | Graph application permission **CopilotPackages.Read.All**, with admin consent. Needs an Agent 365 license. | Entra ID > **App registrations** > the app > **API permissions** |
     | **Agent identities** | Graph application permission **AgentIdentity.Read.All**, with admin consent | Same |
+    | **Copilot Cowork** | Graph application permissions **CopilotCostManagement-Policy.Read.All**, and **CopilotCostManagement-Assignment.Read.All** for who may use it, with admin consent. They may not show in the permission picker yet; add them to the manifest by id. | Same |
+    | **Copilot Cowork requests** | Graph application permission **CopilotCostManagement-CreditReq.Read.All**, with admin consent | Same |
 
     For people and spend, also see [Permissions it uses](#permissions-it-uses).
 
@@ -112,7 +116,9 @@ only be blocked.
 ## Copilot Credits
 
 Copilot Credits pay for Copilot Studio agents, their agent flows, Cowork and the other Microsoft 365 Copilot
-experiences billed by use. Spend reads them by day, environment, agent or flow, and feature, for the last four weeks.
+experiences billed by use. Spend reads them by day, environment, agent or flow, feature, the tool or knowledge source
+reached, and the model that answered, for the last four weeks, so an agent's page shows which models and tools its
+credits went on.
 
 Microsoft gives these reports only to a signed-in **Global**, **Power Platform** or **Dynamics 365** administrator,
 never to an app. So Spend reads them when an administrator asks, not on its schedule:
@@ -151,6 +157,33 @@ If **Power Platform API** is not in the list of APIs, register it in the tenant 
 `az ad sp create --id 8578e004-a5c6-46e7-913e-12f58912df43`.
 </Tip>
 
+### By person
+
+Credits by agent say nothing of who spent them. For the Microsoft 365 Copilot experiences billed by use, Cowork and
+Work IQ among them, Spend also reads each person's and each service's credits by day, on its schedule, through
+Microsoft Graph's Copilot cost management API, with the read app alone. Each person's credits are split by the
+services they used that day, so Spend's **Copilot Credits** panel shows what Cowork, Work IQ and the others spent and
+who used each, and **People** shows what each person used. Both split the credits between the prepaid packs and
+pay-as-you-go as the month's funding was. Each enabled spending policy's monthly limit shows as the tenant's limit.
+Microsoft gives these by person and by service, never by agent, and never a price. Prepaid credits are priced at the
+pack price. Pay-as-you-go credits are priced at what your Azure bill says they cost that month, your negotiated rate:
+the **Pay As You Go Copilot Credit** meter on the Power Platform accounts your spending policies bill to, read with
+**Cost Management Reader** on their subscriptions. Without that bill, they are priced at $0.01. The API is in Graph's
+beta.
+
+Cowork is also in the [AI Inventory](/discover/ai-inventory), as the agent **Copilot Cowork**, once a spending policy
+selects it: **enabled** while an enabled policy grants it, with those policies and how they bill. Its page shows who
+may use it, the Entra groups its policies give it to or everyone in the tenant, and how many people have asked for
+access or for more credits and wait. While people have asked for it and no policy selects it, it shows as
+**requested**. Its Cowork credits are its spend, so its page shows what it cost and who used it. Microsoft's own
+Cowork package in the Agent 365 catalog, once deployed, is shown on this same agent, with who it is deployed to and
+whether it is blocked there, rather than as a second Cowork.
+
+To turn Cowork off for everyone, select **Turn off** on its page: Cowork is turned off in every spending policy that
+selects it, and its policies, groups and limits are kept. **Turn on** gives it back where the policy itself is on.
+This is done as the control app, which needs **CopilotCostManagement-Policy.ReadWrite.All**. Who has Cowork, everyone
+or a policy's groups, is changed in the Microsoft 365 admin center.
+
 ## Permissions it uses
 
 Every read permission is optional except signing in: what is not granted is refused on its own. Graph permissions are
@@ -162,11 +195,15 @@ application permissions with admin consent.
 |---|---|
 | Azure **Reader** on the subscriptions or a management group | Subscriptions; Foundry accounts and projects; who may use a Foundry project; agent-to-agent connections |
 | Azure **Foundry User** on the Foundry resources | Foundry agents (the data plane) |
-| Azure **Cost Management Reader** on each subscription | Azure AI costs, for Spend. A subscription without it is skipped and named. |
+| Graph **CopilotCostManagement-UserData.Read.All** and **CopilotCostManagement-Reports.Read.All** (application), and **CopilotCostManagement-Policy.Read.All** for the spending policies | Copilot Credits by person and by service, read every day. Microsoft says these may not show in the permission picker yet; add them to the manifest by id. |
+| Azure **Cost Management Reader** on each subscription | Azure AI costs, for Spend: each AI service's bill by resource and meter, with the quantity metered, and each Foundry deployment's share of its account's bill, from the `deployment` tag Foundry puts on a model's charges. A subscription without it is skipped and named. |
 | Entra role **AI Reader** | Copilot Studio inventory |
 | Dataverse **application user** in each environment | Copilot Studio agents, their components and flows, teams and users, and who each agent is shared with |
 | Graph **CopilotPackages.Read.All** | The Agent 365 catalog. Needs an Agent 365 license. |
 | Graph **AgentIdentity.Read.All** | Entra agent identities |
+| Graph **CopilotCostManagement-Policy.Read.All** | Copilot Cowork, from the spending policies that select it, and the policies' limits for Spend |
+| Graph **CopilotCostManagement-Assignment.Read.All** | Who may use Copilot Cowork: the groups its spending policies are assigned |
+| Graph **CopilotCostManagement-CreditReq.Read.All** | Who has asked for Copilot Cowork, or for more credits, and waits |
 | Graph **User.Read.All** | Owners and people agents are shared with, and the licence holders for Spend |
 | Graph **GroupMember.Read.All** | Groups agents are shared with, and their member counts |
 | Graph **LicenseAssignment.Read.All** (or **Organization.Read.All**) | Licences, for Spend |
@@ -182,6 +219,7 @@ application permissions with admin consent.
 | Disable and enable Foundry hosted agents; delete Foundry agents | **Foundry User** on the Foundry resource. Disabling and enabling a hosted agent also needs Graph **AgentIdentity.EnableDisable.All**, for its Entra agent identity's sign-in. |
 | Disable and enable an Entra agent identity's sign-in | Graph **AgentIdentity.EnableDisable.All** |
 | Delete an Entra agent identity | Graph **AgentIdentity.DeleteRestore.All** |
+| Turn Copilot Cowork off and on (**Turn off** and **Turn on** on its page, in every spending policy that selects it) | Graph **CopilotCostManagement-Policy.ReadWrite.All**. It may not show in the permission picker yet; add it to the manifest by id. |
 | Share Foundry agents | **Role Based Access Control Administrator** on the Foundry project, conditioned to assign only **Foundry Agent Consumer** |
 | Route Foundry prompt agents through the LLM gateway | `Microsoft.CognitiveServices/accounts/projects/connections/read`, `/write` and `/delete`, and **Foundry User** |
 | Delete a Foundry agent's Bot Service too (**Delete with cascade**) | `Microsoft.BotService/botServices/read` and `/delete` (or Contributor) on the bot's resource group, and **Reader** |
