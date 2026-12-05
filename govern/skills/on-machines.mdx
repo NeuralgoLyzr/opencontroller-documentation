@@ -42,7 +42,7 @@ It never reads prompts or conversations. Beyond the skill folders, it reads only
     Go to **Govern** > **Skills** > **Policy**. In the row **Discover**, column **Claude Code**:
     - Turn on **Report skills from machines**. It needs **Serve the marketplace**; where that is off, the page offers **Turn it on**.
     - Turn on **Collect contents** to have machines send each skill's files. Off, only names, header facts and fingerprints are kept. Editing a copy, pushing a version and proposing a version need the files.
-    - Turn on **List in Shadow AI** to make each skill on machines a shadow asset, registered through Approvals before it enters the library.
+    - Turn on **List in Shadow AI** to make each skill on machines a shadow asset, registered through a use case's approval before it enters the library.
 
     {/* SCREENSHOT: skills-policy-grid | crop | Govern > Skills > Policy for the Organization: the Scan strip with one guardrail, and the grid with rows Deliver, Discover, Change and columns Claude Code, claude.ai and Cowork; Serve the marketplace, Report skills from machines and Collect contents on. Crop to the Scan strip and the grid. */}
   </Step>
@@ -96,10 +96,10 @@ A warning names the machines with Claude Desktop installed where its skills were
 
 ## Bring a skill into the library
 
-With **List in Shadow AI** on, a skill must be registered first:
+With **List in Shadow AI** on, a skill must be registered first, like any other shadow asset:
 
-1. On the skill, select **Register** (Operator). Give an owner and a purpose. To register several, pick them on **On machines** and select **Register selected**.
-2. An Admin approves the request under [Approvals](/govern/approvals). With **Separation of duties** on, you cannot approve a request you made.
+1. On the skill, select **Open in Shadow AI**. There, an Admin picks it and selects **Start approval**, or **Send to owner** to have its owner start one. See [Find shadow AI](/discover/shadow-ai#start-an-approval-from-the-list).
+2. Once the use case's start is approved, the skill is **Requested**, and its next step is **Open in AI Inventory**. The [use case's approval](/govern/use-cases) registers it.
 3. The skill is **Registered**. Continue below.
 
 With **List in Shadow AI** off, skip registering.
@@ -118,13 +118,13 @@ Anyone can offer a skill they wrote. In Claude Code, run:
 
 It uploads the skill's files and prints a link, which works once, for an hour. Open it and sign in. The **Share** page shows the skill's files and **What it can do**. Select **Submit for approval**. What happens next:
 
-- While skills are listed in Shadow AI, it asks to register the skill, owned by you. An Admin approves it under **Approvals**.
-- For a skill already in the library, it is proposed as the skill's next version, and waits under **Approvals** > **Skill versions**.
+- While skills are listed in Shadow AI, it asks to register the skill, owned by you. The skill is **Requested** until a use case that holds it is approved. It is no longer in Shadow AI, so the use case is started from **AI Inventory**. See [Start approval](/govern/use-cases#start-approval).
+- For a skill already in the library, it is proposed as the skill's next version, and waits under **Approvals**.
 - Otherwise it becomes a version in your name, scanned and not live, until someone makes it live.
 
 ## Propose a machine's edit as the next version
 
-When a copy of a library skill was edited on a machine, its edit can be offered back. Open the skill on machines, then the **Versions** tab. On a version the library does not have, select **Propose as next version** (Operator). Add **Notes for the approver**, and select **Propose**. It waits under **Approvals** > **Skill versions**. See [Approve a version proposed from machines](/govern/skills/library#approve-a-version-proposed-from-machines).
+When a copy of a library skill was edited on a machine, its edit can be offered back. Open the skill on machines, then the **Versions** tab. On a version the library does not have, select **Propose as next version** (Operator). Add **Notes for the approver**, and select **Propose**. It waits under **Approvals**. See [Approve a version proposed from machines](/govern/skills/library#approve-a-version-proposed-from-machines).
 
 The version's files must all have been collected.
 
@@ -208,8 +208,8 @@ Nothing a machine reports reaches anyone else, unless an admin brings it into th
 | Role | What they can do |
 |---|---|
 | **Viewer** | Read **On machines** and assignments. Share a skill from their machine, and confirm their machine. |
-| **Operator** | Also register skills, bring a skill into the library, and propose a version from machines. |
-| **Admin** | Also turn on the switches, change and remove copies, cancel changes, and make and end assignments. |
+| **Operator** | Also bring a skill into the library, and propose a version from machines. |
+| **Admin** | Also turn on the switches, start the approval that registers a skill, change and remove copies, cancel changes, and make and end assignments. |
 | **Owner** | The same as Admin. |
 
 ## Next steps

@@ -15,7 +15,7 @@ Select a row in [AI Inventory](/discover/ai-inventory) to open the asset in a si
 - **Rescan** scans again only the clouds that reported this asset.
 - **Actions** > **Open in Shadow AI map** and **View on the map** show only when your deployment runs the registry.
 - **Spend, 30 days** shows only when a bill names the asset. It, the **Spend** tab's **Last 30 days** and the **Cost** column on [AI Inventory](/discover/ai-inventory#what-each-asset-cost) count the same 30 whole days the same way: the asset's bill, or its share of one where no bill names it, never both, as the share is part of that bill.
-- The **Registration** card lets an Operator **Register** a shadow asset and an Admin approve, reject or revoke. For a kind the registry policy does not govern, it says so, with **Change the policy** for an Admin. See [Approvals](/govern/approvals).
+- The **Registration** card says where the asset stands in the registry: **Shadow**, **Awaiting approval** or **Registered**, with the owner and purpose on record. A use case's approval is what registers an asset; see [Use cases](/govern/use-cases). An Admin can **Revoke** a registration that no use case holds. For a kind the registry policy does not govern, the card says so, with **Change the policy** for an Admin.
 
 ## Access and sharing
 
@@ -34,7 +34,8 @@ The **Access** card, on **Identity & access**, says who can reach an agent and w
 </Frame>
 
 - Every change asks for a **Reason**, kept in the [audit log](/administer/audit-log). The change shows as pending (for example, **Block pending**) until the next rescan confirms it.
-- Where the registry runs, an agent is blocked only once its owner and purpose are on record: blocking an unregistered agent registers it as pending in the same step.
+- Where the registry runs, a change applies only to a registered asset. Until a use case's approval registers it, the controls show dimmed. Selecting one opens **Register it first**, with a button to open each use case that holds the asset.
+- An Admin can still stop an asset that is not registered, with a reason: block it, remove someone's access, end organization-wide sharing, stop its sessions or turn a tool off. The Admin can also unblock it. Each use case that holds it records the stop. An asset in no use case is sent to its owner. See [Blocked before registration](/govern/use-cases#blocked-before-registration).
 - Some Microsoft changes need a Microsoft administrator signed in (**Sign in to Microsoft**). The sign-in lasts about an hour.
 
 <Warning>**Delete** removes the agent in its cloud for good, not only in OpenController. It cannot be undone.</Warning>
@@ -51,7 +52,7 @@ The **LLM gateway** card, also on **Identity & access**, puts an agent's model c
 - The owner is the one an Admin names, or the one its platform gives, with a confidence. A suggested person can say **This is mine** or **Not mine**; an Admin confirms.
 - The team is the one an Admin pins, or the one a team's asset rule covers.
 - Each person shows what your directories say of them. **left the organization** means your identity provider (Okta's directory) deactivated them or no longer lists them; posture raises GOV-3. **no longer has access** means SCIM deactivated or removed them, so they no longer have OpenController, though they may still work here; posture raises GOV-6, a lower finding.
-- **Dropped and created again.** Some clouds, such as Snowflake, give an object created again under the same name the same asset. When a scan finds the object's own creation time moved forward, what was decided of the old one is retired: its owner, sponsor and team pin, its registration (revoked, or a request rejected, saying why), and its findings. The **Ownership** card says when, and the new object is registered again like any shadow asset.
+- **Dropped and created again.** Some clouds, such as Snowflake, give an object created again under the same name the same asset. When a scan finds the object's own creation time moved forward, what was decided of the old one is retired: its owner, sponsor and team pin, its registration (revoked, or a request rejected, saying why), and its findings. The **Ownership** card says when. Each use case that holds the asset asks for its registration again, and reviews it as a new asset: every step of the approval chain signs again. An asset in no use case is shadow again.
 
 ## Configuration
 
@@ -90,8 +91,8 @@ or tool is the inventory asset of its name, when exactly one asset has it.
 | Role | What they can do |
 |---|---|
 | **Viewer** | Read every tab. |
-| **Operator** | Also rescan, request a registration, and share, block, publish or delete an agent. |
-| **Admin** | Also approve, reject and revoke registrations, name the team, owner and sponsor, and route an agent through the gateway. |
+| **Operator** | Also rescan, and share, block, publish or delete a registered agent. |
+| **Admin** | Also stop an agent that is not registered, revoke a registration no use case holds, name the team, owner and sponsor, and route an agent through the gateway. |
 | **Owner** | The same as Admin. |
 
 A button you cannot use shows greyed out; hover over it to see the permission it needs.
@@ -102,7 +103,7 @@ A button you cannot use shows greyed out; hover over it to see the permission it
   <Card title="Explore your AI inventory" icon="boxes" href="/discover/ai-inventory">
     Back to the list of every asset.
   </Card>
-  <Card title="Review and approve requests" icon="stamp" href="/govern/approvals">
-    Decide the registrations that wait.
+  <Card title="Use cases" icon="folder-kanban" href="/govern/use-cases">
+    Get an asset registered through a use case's approval.
   </Card>
 </CardGroup>

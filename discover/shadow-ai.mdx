@@ -1,17 +1,17 @@
 ---
 title: "Find shadow AI"
-description: "Discovered AI assets that nobody has registered, on a risk map and in a list you can register from."
+description: "Discovered AI assets that nobody has registered, on a risk map and in a list you start their approval from."
 sidebarTitle: "Shadow AI"
 icon: "scan-eye"
 ---
 
-An asset is shadow when its kind is one the registry policy names (by default agents, MCP servers, tools, models, skills, gateways and endpoints) and it has no pending or approved registration. An Admin changes the kinds under [Policies](/govern/policies).
+An asset is shadow when its kind is one the registry policy names and it is neither registered nor awaiting approval. An Admin changes the kinds under [Policies](/govern/policies). A shadow asset is registered only one way: a [use case](/govern/use-cases) that holds it is approved.
 
 ## The risk map
 
 The page opens on **Map**: every account's agents and what they use, coloured by registry status. A red or amber edge is a path into something not yet governed: a registered agent that calls a shadow MCP server is as exposed as the server. **Non-compliant only** is on by default; turn it off to see the whole estate.
 
-Select an asset to see its details and the next step: **Register it**, **Review in Approvals** or **Open in Registry**. The map needs the `graph:read` permission; without it the page shows only the list.
+Select an asset to see its details and the next step: **Open in AI Inventory** for a shadow asset, **Review in Use cases** for one awaiting approval, or **Open in Registry** for a registered one. The map needs the `graph:read` permission; without it the page shows only the list.
 
 The counts beside the map (non-compliant, per account and per kind) are of the whole estate, even when the map draws only part of it. When it draws the first *N* assets, the map says so.
 
@@ -20,38 +20,37 @@ The counts beside the map (non-compliant, per account and per kind) are of the w
   <img src="/images/discover/shadow-map.png" alt="The risk map with accounts, their products, agents and what they use, linked left to right." />
 </Frame>
 
-## Register from the list
+## Start an approval from the list
 
-Select **List**, then **Register** on a row, or tick several and select **Register selected**. **Register all** takes every asset that matches the filters, up to 200.
+<Note>Needs **Governance**. See [Use cases](/govern/use-cases).</Note>
+
+Select **List**, then tick the assets, or tick the box in the heading to pick the whole page. A bar says how many you picked:
+
+- **Start approval** starts a use case with the picked assets. Use it when you know what they are for. See [Start approval](/govern/use-cases#start-approval).
+- **Send to owner** sends the picked assets to the team or person who owns them, who then starts the approval. Use it when you do not know. See [Send to owner](/govern/use-cases#send-to-owner).
+
+An Admin also sees **Who has it now**: who a sent asset waits with and since when, or who sent it back and why.
 
 To start with what costs the most, select the **Spend, 30 days** heading: the list sorts costliest first, across every page. **Cost, 30 days** in the filter bar keeps only the assets with spend, those with none, or those over an amount. Sorting, cost and currency work as on [AI Inventory](/discover/ai-inventory#what-each-asset-cost).
 
-{/* SCREENSHOT: shadow-hero | crop | Shadow AI on the List tab: coverage strip, Map / List switch, filter bar, Register selected and Register all, five Copilot Studio agents. Platform owner names and emails blurred. */}
-<Frame caption="Shadow AI, List tab">
-  <img src="/images/discover/shadow-hero.png" alt="The Shadow AI list with the coverage strip, the filter bar and five unregistered Copilot Studio agents ready to register." />
-</Frame>
+{/* SCREENSHOT: shadow-hero | crop | Shadow AI on the List tab, signed in as an Admin: coverage strip, Map / List switch, filter bar, five Copilot Studio agents with two ticked, the bar with "2 picked", Clear, Send to owner and Start approval, and the Who has it now column. Platform owner names and emails blurred. */}
 
-{/* SCREENSHOT: shadow-register | crop | The Register dialog: Owner (fixed by the platform, blurred) and Purpose, with Request registration. */}
-<img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/discover/shadow-register.png" alt="The Register dialog with the owner the platform names and an empty Purpose field." />
-
-- **Owner:** when the platform names one, it is the owner and cannot be changed here; change it on the platform and the next scan reads it. Otherwise, type who is accountable.
-- **Purpose:** what it does and for whom; one purpose covers every asset registered together.
-- The request waits under [Approvals](/govern/approvals), and the asset leaves this list. If an Admin rejects it, it comes back.
+Once a use case's start is approved, its assets are **Awaiting approval** and leave this list. They come back if every use case that holds them lets them go before an approval: the asset is removed from the use case, or the use case is closed.
 
 ## Who can use it
 
 | Role | What they can do |
 |---|---|
 | **Viewer** | See the map and the list. |
-| **Operator** | Also register assets. |
-| **Admin** | Also approve the requests, under **Approvals**. |
+| **Operator** | The same as Viewer. |
+| **Admin** | Also pick assets, start an approval for any team, and send assets to their owners. |
 | **Owner** | The same as Admin. |
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Review and approve requests" icon="stamp" href="/govern/approvals">
-    Approve or reject the requests.
+  <Card title="Use cases" icon="folder-kanban" href="/govern/use-cases">
+    Start an approval, and follow it to the end.
   </Card>
   <Card title="Registry" icon="book" href="/govern/registry">
     What a registered asset looks like, and how it gets there.
