@@ -52,35 +52,33 @@ The first reminder comes the day before the date. If it is still waiting, one co
 
 ## Emails
 
-Governance emails go through your organization's mail server. An email to a team goes to the members added to it by hand, and to the members of its identity provider groups.
+Governance emails go through your organization's mail server. An email to a team goes to the members added to it by hand, and to the members of its identity provider groups. A group's members get it only when your identity provider provisions groups to OpenController through SCIM. Without SCIM, only the members added by hand get it.
 
-{/* TODO verify: whether group members get the email when the directory is not synced (SCIM off); groups are resolved by the notifier, not by governance. */}
+Each subject starts with a severity in brackets, such as **[Info]** or **[Medium]**, then says what happened. In the table, *use case*, *questionnaire*, *asset* and *person* stand for the names in the email.
 
-| Email | Who gets it | When |
-|---|---|---|
-| A start waits | The governance team, the team's approvers (not the owner or starter) | A use case is started |
-| Start declined | The person who started it | The start is declined |
-| Questionnaire assigned | The assignee | The start is approved, an asset joins, or a questionnaire is passed on or added |
-| Section waiting | The section's reviewer | Answers are sent |
-| Section sent back | The assignee | A reviewer sends a section back |
-| Questionnaires accepted | The governance team | Every questionnaire is accepted |
-| Step waiting | The signers of the step | The step before it is signed |
-| Use case approved | The owner | The last step signs |
-| Changes asked | The owner, the assignees named | A signer sends the use case back |
-| Reviewed again | The owner, the governance team, the assignees of the new versions | The governance team asks for a new review, or an asset changes |
-| You own a use case | The new owner | The owner changes |
-| Comment added | The assignee, the reviewer, the thread's writers | Someone comments |
-| You were tagged | The person tagged | Someone tags them |
-| Asset gone | The owner, the governance team | An asset is gone from the inventory |
-| Uses something new | The governance team | An agent starts to use a new tool, MCP server or model |
-| Blocked | The owner, the governance team | An Admin blocks an asset before registration |
-| Use case closed | The owner | The governance team closes it |
-| Cost center no longer active | The owner, the sponsor | The use case's cost center is made inactive |
-| Assets sent to you | The receiver | An Admin sends assets |
-| Not mine, No longer used | The Admin who sent them | The receiver answers |
-| Due soon, Overdue | See [Reminders](#reminders) | |
-
-{/* TODO verify: the subject lines of each email; the table names them by what they say, not by their exact subject. */}
+| Email | Subject | Who gets it | When |
+|---|---|---|---|
+| A start waits | *use case* waits for its start to be approved | The governance team, the team's approvers (not the owner or starter) | A use case is started |
+| Start declined | The start of *use case* was declined | The person who started it | The start is declined |
+| Questionnaire assigned | Answer *questionnaire* for *use case*, or Answer *questionnaire* about *asset* in *use case* | The assignee | The start is approved, an asset joins, or a questionnaire is passed on or added |
+| Section waiting | Review *section* of *questionnaire* in *use case* | The section's reviewer | Answers are sent |
+| Section sent back | *section* of *questionnaire* in *use case* was sent back | The assignee | A reviewer sends a section back |
+| Questionnaires accepted | Every questionnaire of *use case* is accepted | The governance team | Every questionnaire is accepted |
+| Step waiting | *use case* waits for your signature | The signers of the step | The step before it is signed |
+| Use case approved | *use case* is approved | The owner | The last step signs |
+| Changes asked | *use case* was sent back | The owner, the assignees named | A signer sends the use case back |
+| Reviewed again | *use case* is reviewed again | The owner, the governance team, the assignees of the new versions | The governance team asks for a new review, or an asset changes |
+| You own a use case | You own *use case* | The new owner | The owner changes |
+| Comment added | *person* commented on *questionnaire* in *use case* | The assignee, the reviewer, the thread's writers | Someone comments |
+| You were tagged | *person* tagged you on *questionnaire* in *use case* | The person tagged | Someone tags them |
+| Asset gone | *use case* has assets no longer found | The owner, the governance team | An asset is gone from the inventory |
+| Uses something new | *use case*'s agents use assets outside it | The governance team | An agent starts to use a new tool, MCP server or model |
+| Blocked | *asset* in *use case* was stopped | The owner, the governance team | An Admin stops an asset before registration |
+| Use case closed | *use case* was closed | The owner | The governance team closes it |
+| Cost center no longer active | *code* is no longer active | The owner, the sponsor | The use case's cost center is made inactive |
+| Assets sent to you | *asset* waits for a use case, or *n* assets wait for a use case | The receiver | An Admin sends assets |
+| Not mine, No longer used | *asset* came back | The Admin who sent them | The receiver answers |
+| Due soon, Overdue | Says what waits and when it is due, or that it is overdue | See [Reminders](#reminders) | |
 
 ## Next steps
 
