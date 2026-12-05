@@ -17,7 +17,7 @@ calls a model. Individual accounts have no Admin API.
 - **[Spend](/discover/people-and-spend):** what each workspace was billed each day, by line item (tokens, web search,
   code execution, session usage), and each person's Claude Code use.
 - **For Claude Enterprise, the [AI Inventory](/discover/ai-inventory)** too: members and groups; plugins, their MCP
-  servers and marketplaces, with how each is installed and its content scan; the custom roles and what each grants, by
+  servers and marketplaces, with how each is installed and its content scan; the skills the organization owns; the custom roles and what each grants, by
   feature, admin permission and connector; the connectors and projects people used; the models called in the last 30
   days, and who called them; and Claude in Slack, workspace by workspace and channel by channel. **[Spend](/discover/people-and-spend)** reads the organization's bill by day, surface (chat, Claude Code,
   Cowork, Claude in Slack), model and line, each member's share of it, and a seat per member with when they last used
@@ -96,14 +96,15 @@ Enterprise** (or both) under what the organization uses.
     limits. It reads groups with the groups key. A missing scope is named, with the scopes the key has.
 
     **Claude in Slack**, **Usage and cost** and **Compliance activity** are optional: a note says why a key may lack
-    each, and the connection still verifies. Without a groups key, **Groups** is a note too: it says groups are not
+    each, and the connection still verifies. Without the compliance activity, the skills the organization owns are not
+    read. Without a groups key, **Groups** is a note too: it says groups are not
     read.
   </Step>
 </Steps>
 
 ### What a scan reads
 
-Eight sources with a groups key, seven without. Each is read on its own, so one that fails leaves the others
+Nine sources with a groups key, eight without. Each is read on its own, so one that fails leaves the others
 reported.
 
 | In Claude Enterprise | In the inventory |
@@ -112,6 +113,7 @@ reported.
 | Groups, made in claude.ai or by SCIM, with the custom roles they grant. Read with the groups key | Identities (type `group`) that **contain** their members and **grant** their roles. A group whose roles the API could not read for the moment is read again before it is reported. |
 | Custom roles, made in claude.ai or by Anthropic, and what each grants | Identities (type `role`): the product features its holders may use (`chat`, `claude_code`…), or a blanket grant of every feature (`all`) or every generally available one (`all_ga`), which covers no model access, no admin-panel permission and not `inference_hooks_inspection`; the admin-panel permissions (`permission_…`); and what may be done with connectors, each connector tool with its action, and the OAuth scopes of each connector the role may be given. A `managed` member's permissions are those of the roles their groups grant. Roles are read with `read:members`, so a key made for one organization reads them, where it cannot read groups. |
 | Plugins: description, version, marketplace, served and latest version, components, reach, content scan, who made them (a member or an Admin API key), and how the organization and each group install them | Skills. How the organization installs one is its status (`required`, `auto_install`, `available`, `not_available`); only `not_available` keeps it from everyone, and each group allowed it **can use** it. Each MCP server among its components is an MCP server the plugin **contains**; its marketplace, the organization's or a member's personal one, is a registry that **contains** it, with how its last synchronization from its repository went. |
+| Skills the organization owns: those an Admin made in claude.ai for everyone, which are not plugins. Read from the Compliance API's activity feed, with `read:compliance_activities` | Skills, as **Organization skill**: the name, the version, who made it and when, and when it last changed. The feed gives no description and no file. A skill deleted in claude.ai drops out. A member's own skill is on [Skills in claude.ai](/govern/skills/claude-enterprise) instead. |
 | Connectors and projects, as of the latest day the analytics have | MCP servers and knowledge bases, with that day and how many people used them. The analytics run a day or two behind; a scan reads one day, the latest the API has. A count the analytics cannot state (a breakdown not enabled for the organization) is left out, not written as 0. |
 | The models called over the last 30 days, from the usage analytics | Models, with their tokens and requests over the window, the surfaces they were called from (`chat`, `claude_code`, `cowork`, `claude_tag`…), how many members called them, and each member who did, who **uses** them. Claude Code run through Amazon Bedrock is not in the analytics. |
 | Claude in Slack: each Slack workspace and channel it is set up in | Agents: on or off, what they do while a Slack guest is in the channel (the guest policy: `allow`, `channel_only` or `restrict`, which applies when none is set), how they take part in a channel (the reply mode), their model, their environment, and the level each setting comes from. Instructions are not kept. |
@@ -152,7 +154,7 @@ With the Enterprise groups key: `/v1/organizations/rbac_groups` (each group's `/
 roles were not available). With the Enterprise read key, by its scopes: `/v1/organizations/users`, `/rbac_roles` (and each role's `/permissions`), `/plugins` (and each plugin's `/installation_settings`), `/plugin_marketplaces`, `/analytics/connectors`, `/analytics/apps/chat/projects`,
 `/claude_tag/slack_workspaces` and `/claude_tag/slack_channels`, `/analytics/usage` and `/analytics/cost` (the bill, the
 seats' activity and the models in use), and for Verify one read each of `/analytics/summaries`,
-`/spend_limits/effective` and `/v1/compliance/activities`.
+`/spend_limits/effective`, and `/v1/compliance/activities` for the skills the organization owns.
 
 <Warning>
 An Admin API key can also change the organization: invite and remove members, create workspaces, change API keys.
