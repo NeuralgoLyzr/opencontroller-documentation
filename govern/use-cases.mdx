@@ -1,0 +1,184 @@
+---
+title: "Use cases"
+description: "What a use case is, why every AI system goes through one, and how you start, change and close it."
+sidebarTitle: "Use cases"
+icon: "folder-kanban"
+---
+
+<Badge>Anyone signed in</Badge>
+
+<Note>Needs **Governance**, which needs the registry (**Register**). Without it, the page says **Use cases is not part of this organization's opencontroller**.</Note>
+
+A **use case** is one AI system your organization runs, described for the people who approve it: what it is for, who owns it, which team it belongs to, who pays for it, and which assets it uses. An asset is anything discovery found or you registered: an agent, a model, an MCP server, a key.
+
+You need a use case because an asset alone says what runs, not why. The use case holds the answers to the questions your organization asks (the [questionnaires](/govern/questionnaires)), the review of those answers, and the [final approval](/govern/approval-chain). When a use case is approved, its assets are registered. That is the only way an asset gets into the [Registry](/govern/registry).
+
+Go to **Govern** > **Use cases** to see every use case you can read, with its owner, state and assets. Search by name, or narrow the list by state or owner.
+
+{/* SCREENSHOT: use-cases-list | full | Govern > Use cases with five use cases in different states (Draft, Waiting to start, In review, Changes asked, Approved), Start approval at the top right. Owners blurred. */}
+
+## What a use case holds
+
+| Field | What it is | Needed to |
+|---|---|---|
+| **Name** | What people call the system. | Save a draft |
+| **Team** | The team the use case belongs to. Its approvers sign **Team approval**. | Save a draft |
+| **Purpose** | What the system does and why. | Start approval |
+| **Owner** | The person who answers for the use case, by email. They answer its own questionnaire and fix what is sent back. | Start approval |
+| **Cost center** | The active cost center the use case is charged to. See **Govern** > **Cost centers**. | Start approval |
+| **Sponsor** | The person or team who backs the use case. They sign the sponsor step, when the chain has one. | Start approval |
+| **Answers due by** | The date every questionnaire is due, with its **Time zone**. It must be in the future. [Reminders](/govern/my-tasks#reminders) run by it. | Start approval |
+| Assets | The agents, models, MCP servers and other assets the system uses. At most 200. | Optional |
+
+Two rules hold the assets:
+
+- **An asset can be in several use cases.** Each use case asks its own questionnaires about it and approves it on its own. A support team and a sales team can both use the same model.
+- **No two open use cases hold exactly the same assets.** Starting or adding assets that would make a second use case with the same set is refused, and the message names the other use case. A closed use case frees its set.
+
+## States
+
+| State | What it means | Who has the work |
+|---|---|---|
+| **Draft** | Saved, not started. Nothing is asked and nobody is told. | The person who saved it |
+| **Waiting to start** | Started, waiting for the governance team or a team approver to approve the start. | The governance team, the team's approvers |
+| **In review** | Questionnaires are being answered and reviewed, then the use case is signed. | Assignees, reviewers, then signers |
+| **Changes asked** | A signer sent it back. Named questionnaires or fields need fixing. | The owner and the named assignees |
+| **Approved** | Every step of the chain signed. Its assets are registered. | Nobody, until something changes |
+| **Closed** | No longer in use. Its record stays. | Nobody |
+
+[Approval flows](/govern/approval-flows) has the diagram of how a use case moves between them.
+
+## Start approval
+
+<Note>
+Who can start:
+- An **Admin**, for any team.
+- A person with the **use-case-creator** role, for a team they are in.
+- Any member of a team that an Admin sent assets to, for those assets. See [Send to owner](#send-to-owner).
+
+The assets must belong to the team, or have been sent to you. An Admin can pick any asset. The team must have at least one person who can sign **Team approval**, or the start is refused.
+</Note>
+
+<Steps>
+  <Step title="Open Start approval">
+    Select **Start approval** on **Use cases**. You can also pick assets on **AI Inventory** or **Shadow AI** first, then select **Start approval** in the bar above the list.
+  </Step>
+  <Step title="Choose where the assets go">
+    Pick **A new use case**, or **Add to a use case I own** and choose the **Use case**.
+  </Step>
+  <Step title="Describe the use case">
+    Fill in **Name**, **Purpose**, **Owner**, **Cost center**, **Sponsor**, **Team** and **Answers due by** with its **Time zone**.
+  </Step>
+  <Step title="Check who answers and who reviews">
+    The dialog lists each questionnaire that will be asked, who answers it, and who reviews each section. It also shows **Who signs at the end**. Change an assignee if the default is wrong.
+
+    {/* SCREENSHOT: start-approval | crop | The Start approval dialog for support-bot: the fields filled in, two questionnaires with their assignees, and Who signs at the end. Emails blurred. */}
+  </Step>
+  <Step title="Start or save">
+    Select **Start approval**. The use case is **Waiting to start**. Or select **Save as draft** to keep it as a draft and start it later from its page.
+  </Step>
+</Steps>
+
+Who answers each questionnaire by default:
+
+- The use case's own questionnaire (Use case intake): the owner.
+- A questionnaire about an asset: the team that owns the asset, or you when no team owns it.
+
+### The start is approved or declined
+
+A start waits so that someone other than the starter agrees the use case should go to review. The governance team and the team's approvers get an email, and the use case shows under **Start to approve** in their [My tasks](/govern/my-tasks).
+
+On the use case page, a panel shows **Waiting to start**:
+
+- **Approve start** attaches the questionnaires, each with its assignee and due date. It takes a copy of each asset as the inventory has it now. It asks the registry to hold the assets for this use case. The use case is **In review**, and each assignee gets an email.
+- **Decline…** opens **Decline the start of** *name*. Fill in **Why** and select **Decline start**. The use case is a **Draft** again, and the starter gets an email with the reason. The page shows who declined it and why.
+
+<Info>Any member of the governance team can decide a start. So can a person with **governance:approve** (the **use-case-approver** role, or **Operator** and up) who is in the use case's team and is not its owner. The person who started it never decides it.</Info>
+
+Nothing is asked, reminded or registered before the start is approved.
+
+## The use case page
+
+Open a use case from the list, from an email or from [My tasks](/govern/my-tasks).
+
+{/* SCREENSHOT: use-case-page | full | A use case In review: the state badge, Edit details, Close…, the facts row (Owner, Sponsor, Cost center, Team, Answers due by, Started), Who has the work now, and the Overview, Questionnaires and Approval log tabs. Emails blurred. */}
+
+- At the top: the name, the state, and the buttons you may use: **Start approval** (on a draft), **Edit details**, **Close…** and **Delete**.
+- The facts: **Owner**, **Sponsor**, **Cost center**, **Team**, **Answers due by** and when it was **Started** (or **Saved**).
+- **Who has the work now** says who must act next.
+- **Overview** lists the assets and the questionnaires. During the final approval this tab is **Final approval**.
+- **Questionnaires** opens each questionnaire.
+- **Approval log** is the record: every approval, change, close and asset that joined or left. See [The approval log](/govern/approval-chain#the-approval-log).
+
+## Change a use case
+
+| Action | Who | What happens |
+|---|---|---|
+| **Edit details** | The owner, the governance team | Changes the name, purpose, owner, cost center or sponsor. Only the governance team changes the team, and the new team needs an approver. The log records it. No review starts. A new owner gets an email. A new team removes the **Team approval** signature. |
+| **Add assets** | The owner, the governance team | After the start, each asset's questionnaires are attached and their assignees told. The registry is asked to hold the asset. An approved use case goes back to review, and every step signs again. |
+| **Remove** an asset | The owner, the governance team | The log records it. The asset's answers stay as the record. This use case no longer holds its registration. No review starts. Not while a change is being written. |
+| **Close…** | The governance team | Fill in **Why it closes**. The use case is **Closed**. Its assets are released: the set is free for another use case. Registrations are not revoked. The owner gets an email. |
+| **Delete** | **Admin** | Only a use case that was never approved. An approved one keeps its record: close it. |
+
+## When an asset changes
+
+OpenController watches the assets of use cases that are in review or approved. When an asset changes in a way that matters, the use case goes back to review. These count:
+
+- The model or the vendor changed.
+- The asset is exposed more widely.
+- Authentication was removed.
+- An agent now uses a new tool, MCP server or model.
+- The asset was deleted and created again.
+
+The change goes into a new version of the asset's questionnaires, and the sections it touches lose their accept. The registrations are marked as due for review. When an asset is gone from the inventory, the owner and the governance team get an email.
+
+## Send to owner
+
+<Badge>Admin</Badge>
+
+An Admin who finds assets with no use case can send them to the people who should own them.
+
+<Steps>
+  <Step title="Pick the assets">
+    On **AI Inventory** or **Shadow AI**, pick the assets, then select **Send to owner**.
+  </Step>
+  <Step title="Check who gets them">
+    Each asset goes to the team that owns it, else to its owner's email, else to a person or team you pick. An asset already in a use case, or already sent, is refused.
+  </Step>
+</Steps>
+
+The receiver gets an email, and the assets show under **Needs a use case** in their [My tasks](/govern/my-tasks#needs-a-use-case). The Admin can take an asset back or change the receiver while it waits.
+
+### Blocked before registration
+
+An Admin can block an asset that is not registered. If the asset is in a use case, its log says **Blocked before registration**, and the owner and the governance team get an email. If it is in none, it is sent to its owner.
+
+## Who can read a use case
+
+You see a use case in the list only if one of these is true:
+
+- You have a role that reads governance (**Viewer** and up). You read every use case.
+- You are in the governance team.
+- You are in the use case's team and have a role. Before the start is approved, only the team's approvers read it.
+- You work in it: you answer a questionnaire, review a section, or were tagged in a comment, by email or through a team.
+- The chain names you: you sign a step, are in a step's team, or are the sponsor.
+- You are its owner.
+
+Anyone else who opens the use case sees **Could not load** and *not found*, the same as for a use case that does not exist. A person who signs in through your identity provider with no role sees **My tasks** and **Use cases**, with only the use cases they work in.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Questionnaires" icon="list-checks" href="/govern/questionnaires">
+    What is asked, and how answers are reviewed.
+  </Card>
+  <Card title="Approval chain" icon="signature" href="/govern/approval-chain">
+    Who signs, and what the signature does.
+  </Card>
+  <Card title="My tasks" icon="list-todo" href="/govern/my-tasks">
+    What waits for you.
+  </Card>
+  <Card title="Approval flows" icon="workflow" href="/govern/approval-flows">
+    The life of a use case, and each person's part.
+  </Card>
+</CardGroup>
