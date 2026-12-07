@@ -17,10 +17,10 @@ The two do different jobs:
 | | Custom policies (OPA) | Tool call rules (Cedar) |
 |---|---|---|
 | **Language** | Rego | Cedar |
-| **Reads** | Prompts and answers; also tool calls and tool results, if you set it | Tool calls only, before they are made |
+| **Runs at** | The stages you tick: **LLM input**, **LLM output**, **Tool input**, **Tool output** | **Tool input** only: each tool call, before it is made |
 | **Belongs to** | The organization. Every guardrail that ticks a policy runs the same one. | The guardrail. Rules are saved with it. |
 | **Runs on** | This cell's OPA server | The guardrail engine |
-| **Try it** | Yes | No: Try it sends text, not tool calls |
+| **Try it** | Yes, at the stages it runs at | Yes, at **Tool input** |
 
 ## Add an OPA policy
 
@@ -69,13 +69,15 @@ The two do different jobs:
     - **Block the text**: stop it, with the policy's reasons. This also blocks when OPA cannot answer.
     - **Flag it**: let it through as it was, and note the policy's reasons.
   </Step>
-  <Step title="Choose what it checks">
-    Under **What it checks**, choose:
+  <Step title="Choose where it runs">
+    Under **Where it runs**, tick the stages OPA runs at. It starts at **LLM input** and **LLM output**:
 
-    - **Prompts and answers**: what is sent to the model, and what it says.
-    - **Also check tool calls**: also each tool call the model asks for, before it is made, and what the tool returned.
+    - **LLM input**: what is sent to the model.
+    - **LLM output**: what the model says.
+    - **Tool input**: each tool call the model asks for, before it is made.
+    - **Tool output**: what a tool returned, before the model reads it.
 
-    A policy written for prompts may not expect a tool call. Write it for both before you choose **Also check tool calls**.
+    A policy written for prompts may not expect a tool call. Write it for both before you tick **Tool input** or **Tool output**.
   </Step>
   <Step title="Save the guardrail">
     Select **Save changes**, or **Create guardrail** for a new one.
@@ -144,7 +146,7 @@ A guardrail can hold up to 20 rules. Untick a rule to keep it but not use it. To
 
 ## Where tool call rules run
 
-Cedar rules, and OPA set to **Also check tool calls**, run when a model asks for a tool:
+Cedar rules, and OPA with **Tool input** ticked, run when a model asks for a tool:
 
 - **In an app**, at the `pre_tool` hook of `POST /v2/guardrails/inference`. See [Use a guardrail anywhere](/secure/guardrails/use-anywhere).
 - **In Claude Code**, on each `PreToolUse` event. A blocked call does not run.
@@ -152,9 +154,10 @@ Cedar rules, and OPA set to **Also check tool calls**, run when a model asks for
 
 ## Check it worked
 
-- The path at the top of the editor shows a **Tool calls** group after the model when Cedar is on, or OPA checks tool calls.
+- The path at the top of the editor shows a **Tool calls** group after the model when Cedar is on, or OPA runs at **Tool input**.
 - The guardrail's sentence says, for example, "Blocks what 1 OPA policy denies." or "Decides tool calls with 2 Cedar rules."
 - For OPA, try the guardrail with a text your policy denies. The path shows "Denied by" and the policy's reasons. See [Try a guardrail](/secure/guardrails/try-it).
+- For Cedar, try a tool call at **Tool input**: type the tool's name in **Tool**, and its arguments as JSON. A call no rule permits is **Blocked**.
 
 ## Next steps
 

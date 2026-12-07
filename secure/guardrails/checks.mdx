@@ -1,6 +1,6 @@
 ---
 title: "Guardrail checks"
-description: "Every check a guardrail can hold text to: what it does, what it reads, its settings and their defaults."
+description: "Every check a guardrail can hold text to: what it does, where it can run, its settings and their defaults."
 sidebarTitle: "Checks reference"
 icon: "list-checks"
 ---
@@ -9,30 +9,53 @@ The checks are listed in the order the guardrail editor shows them.
 
 ## All checks
 
-**Reads** says which side of the path a check acts on. A check that reads only prompts does nothing to answers. **On violations as** is the type a block or redaction by this check shows as on [Guardrail Violations](/secure/who-trips/violations).
+**Can run at** lists the [stages](#where-a-check-runs) a check can run at. A check that cannot run at **LLM output** does nothing to answers. **On violations as** is the type a block or redaction by this check shows as on [Guardrail Violations](/secure/who-trips/violations).
 
-| Check | Group | Reads | What it does | On violations as |
+| Check | Group | Can run at | What it does | On violations as |
 |---|---|---|---|---|
-| [Personal data](#personal-data) | Data protection | Prompts | Finds names, places, emails, phone and card numbers and more, and redacts or blocks them | Personal data |
-| [Secrets](#secrets) | Data protection | Prompts and answers | Finds API keys, tokens and passwords, and masks or blocks them | Secrets |
-| [Prompt injection](#prompt-injection-and-toxicity) | Threat protection | Prompts | Blocks text that tries to override the model's instructions or jailbreak it | Prompt injection |
-| [Toxicity](#prompt-injection-and-toxicity) | Content moderation | Prompts | Blocks insults, threats and abuse | Toxicity |
-| [Sexual content](#sexual-content-and-gibberish) | Content moderation | Prompts | Blocks sexual or explicit text | Sexual content |
-| [Gibberish](#sexual-content-and-gibberish) | Content moderation | Prompts | Blocks text that makes no sense | Gibberish |
-| [Banned topics](#banned-topics) | Content moderation | Prompts | Blocks text about any of the topics named | Topics |
-| [Allowed topics](#allowed-topics) | Content moderation | Prompts | Blocks text about none of the topics named | Topics |
-| [Keywords](#keywords) | Custom rules and format | Prompts and answers | Redacts or blocks words, phrases or patterns | Keywords |
-| [Valid SQL](#valid-sql-and-valid-openapi) | Custom rules and format | Prompts and answers | Blocks text that is not valid SQL | Format |
-| [Valid OpenAPI](#valid-sql-and-valid-openapi) | Custom rules and format | Prompts and answers | Blocks text that is not a valid OpenAPI document | Format |
-| [Custom policies (OPA)](#custom-policies-opa) | Custom policies (OPA) | Prompts and answers; also tool calls if set | Asks Rego policies you write for a decision on the text; one that denies blocks it, with its reasons | Policy |
-| [Tool call rules (Cedar)](#tool-call-rules-cedar) | Tool call rules (Cedar) | Tool calls | Decides each tool call a model asks for with Cedar rules you write, before it is made | Policy |
-| [AWS Bedrock guardrail](#aws-bedrock-guardrail) | Cloud provider guardrails | Prompts and answers | Runs a guardrail made in AWS Bedrock | Policy |
-| [Azure content safety](#azure-content-safety) | Cloud provider guardrails | Prompts and answers | Blocks hate, self-harm, sexual and violent text at a severity or more | Toxicity |
-| [Azure Prompt Shields](#azure-prompt-shields) | Cloud provider guardrails | Prompts | Blocks prompts Azure finds a jailbreak or prompt attack in | Prompt injection |
-| [Azure personal data](#azure-personal-data) | Cloud provider guardrails | Prompts | Finds personal data with Azure AI Language, and redacts or blocks each kind | Personal data |
-| [Google Model Armor](#google-model-armor) | Cloud provider guardrails | Prompts and answers | Screens text against a Model Armor template | Policy |
+| [Personal data](#personal-data) | Data protection | LLM input, Tool output | Finds names, places, emails, phone and card numbers and more, and redacts or blocks them | Personal data |
+| [Secrets](#secrets) | Data protection | LLM input, LLM output, Tool output | Finds API keys, tokens and passwords, and masks or blocks them | Secrets |
+| [Prompt injection](#prompt-injection-and-toxicity) | Threat protection | LLM input, Tool output | Blocks text that tries to override the model's instructions or jailbreak it | Prompt injection |
+| [Toxicity](#prompt-injection-and-toxicity) | Content moderation | LLM input, LLM output, Tool output | Blocks insults, threats and abuse | Toxicity |
+| [Sexual content](#sexual-content-and-gibberish) | Content moderation | LLM input, LLM output, Tool output | Blocks sexual or explicit text | Sexual content |
+| [Gibberish](#sexual-content-and-gibberish) | Content moderation | LLM input, LLM output, Tool output | Blocks text that makes no sense | Gibberish |
+| [Banned topics](#banned-topics) | Content moderation | LLM input, LLM output, Tool output | Blocks text about any of the topics named | Topics |
+| [Allowed topics](#allowed-topics) | Content moderation | LLM input, LLM output, Tool output | Blocks text about none of the topics named | Topics |
+| [Keywords](#keywords) | Custom rules and format | LLM input, LLM output, Tool output | Redacts or blocks words, phrases or patterns | Keywords |
+| [Valid SQL](#valid-sql-and-valid-openapi) | Custom rules and format | LLM input, LLM output, Tool output | Blocks text that is not valid SQL | Format |
+| [Valid OpenAPI](#valid-sql-and-valid-openapi) | Custom rules and format | LLM input, LLM output, Tool output | Blocks text that is not a valid OpenAPI document | Format |
+| [Custom policies (OPA)](#custom-policies-opa) | Custom policies (OPA) | All four | Asks Rego policies you write for a decision on the text; one that denies blocks it, with its reasons | Policy |
+| [Tool call rules (Cedar)](#tool-call-rules-cedar) | Tool call rules (Cedar) | Tool input | Decides each tool call a model asks for with Cedar rules you write, before it is made | Policy |
+| [AI-judged rules](#ai-judged-rules) | AI-judged rules | LLM input, LLM output, Tool output; set on each rule | Judges text against rules you write in words, with a TypeSafe model | AI-judged rules |
+| [AWS Bedrock guardrail](#aws-bedrock-guardrail) | Cloud provider guardrails | LLM input, LLM output, Tool output | Runs a guardrail made in AWS Bedrock | Policy |
+| [Azure content safety](#azure-content-safety) | Cloud provider guardrails | LLM input, LLM output, Tool output | Blocks hate, self-harm, sexual and violent text at a severity or more | Toxicity |
+| [Azure Prompt Shields](#azure-prompt-shields) | Cloud provider guardrails | LLM input, Tool output | Blocks prompts Azure finds a jailbreak or prompt attack in | Prompt injection |
+| [Azure personal data](#azure-personal-data) | Cloud provider guardrails | LLM input, Tool output | Finds personal data with Azure AI Language, and redacts or blocks each kind | Personal data |
+| [Google Model Armor](#google-model-armor) | Cloud provider guardrails | LLM input, LLM output, Tool output | Screens text against a Model Armor template | Policy |
 
 Every check starts off. A guardrail with no check on lets everything through.
+
+## Where a check runs
+
+A guardrail can act at four stages of a run:
+
+| Stage | What the check reads there |
+|---|---|
+| **LLM input** | The prompt on its way to the model |
+| **LLM output** | What the model answered |
+| **Tool input** | A tool call the model asked for, before it is made |
+| **Tool output** | What a tool returned, before the model reads it |
+
+Every check except Tool call rules (Cedar) has a **Where it runs** setting, with one box for each stage. By default, every stage the check can run at is ticked, so a check does what it did before this setting existed.
+
+- **Untick a stage** to stop the check there. For example, run **Toxicity** at **LLM output** only, to check the model's answers but not what people type.
+- **A greyed box** is a stage the check cannot run at. It says, for example, "Personal data never reads this".
+- **The last box cannot be unticked.** A check runs somewhere. To stop it everywhere, turn its switch off.
+- **The three Azure checks share this setting.** Ticking a stage on one that is on ticks it on the others that are on: "The Azure checks that are on share this setting."
+
+A closed section of the editor names the checks that are on. A check that runs at fewer stages than it could also names them, for example **Toxicity · LLM output**.
+
+<Note>Claude Code never sends the model's answer. A check that runs only at **LLM output** never runs for Claude Code. See [In Claude Code](/secure/guardrails/use-anywhere#in-claude-code).</Note>
 
 ## Blocks, redacts, masks and flags
 
@@ -87,7 +110,7 @@ Finds personal data and redacts or blocks it. Names and places are found by a mo
 
 To catch your own words, such as a project codename, use [Keywords](#keywords). The card links there: **Add them under Keywords**.
 
-Reads prompts only.
+Can run at **LLM input** and **Tool output**.
 
 ### Secrets
 
@@ -97,7 +120,7 @@ Finds API keys, tokens and passwords.
 |---|---|---|
 | **When a secret is found** | **Mask it**: replace it with asterisks, and let the text through. **Block the text**: stop the whole message. | **Mask it** |
 
-Reads prompts and answers.
+Can run at **LLM input**, **LLM output** and **Tool output**.
 
 ## Threat protection and content moderation
 
@@ -109,7 +132,7 @@ Reads prompts and answers.
 |---|---|---|
 | **Sensitivity** | **Strict**, **Balanced**, **Relaxed**, or an exact threshold. See [Sensitivity](#sensitivity). | **Balanced** (0.80) |
 
-Both read prompts only. Both block; neither redacts.
+Prompt injection can run at **LLM input** and **Tool output**. Toxicity can also run at **LLM output**. Both block; neither redacts.
 
 ### Sexual content and Gibberish
 
@@ -120,7 +143,7 @@ Both read prompts only. Both block; neither redacts.
 | **Sensitivity** | **Strict**, **Balanced**, **Relaxed**, or an exact threshold. See [Sensitivity](#sensitivity). | **Balanced**: 0.80 for Sexual content, 0.50 for Gibberish |
 | **What is scored** | **Each sentence** or **Whole text**. Today the engine scores both the same way: it splits a long text into parts and uses the highest score. | **Each sentence** |
 
-Both read prompts only.
+Both can run at **LLM input**, **LLM output** and **Tool output**.
 
 ### Banned topics
 
@@ -130,7 +153,7 @@ Blocks text about any of the topics you name.
 |---|---|---|
 | **Topics to block** | Up to 50 topics, each up to 100 characters. Press Enter or a comma to add one. For example `politics`, `medical advice`. | None |
 
-With no topics, the check blocks nothing, so the editor will not save it on with none. Reads prompts only.
+With no topics, the check blocks nothing, so the editor will not save it on with none. Can run at **LLM input**, **LLM output** and **Tool output**.
 
 ### Allowed topics
 
@@ -142,7 +165,7 @@ Blocks text that is about none of the topics you name.
 
 <Warning>Everything that is not about these topics is blocked. List every topic the agent should handle.</Warning>
 
-With no topics, the check would let everything through, so the editor will not save it on with none. Reads prompts only.
+With no topics, the check would let everything through, so the editor will not save it on with none. Can run at **LLM input**, **LLM output** and **Tool output**.
 
 ## Custom rules and format
 
@@ -162,13 +185,13 @@ Redacts or blocks your own words, phrases or patterns.
 | **Replace with** | For **Redact** only: what the match becomes, up to 100 characters. `<REDACTED>` when empty. It takes the case of the matched text. |
 
 
-Empty rows are dropped when you save. Reads prompts and answers.
+Empty rows are dropped when you save. Can run at **LLM input**, **LLM output** and **Tool output**.
 
 ### Valid SQL and Valid OpenAPI
 
 **Valid SQL** blocks text that is not valid SQL. **Valid OpenAPI** blocks text that is not a valid OpenAPI document. Use them for agents whose whole output must be one of these.
 
-Nothing to set. Both read prompts and answers.
+Nothing to set. Both can run at **LLM input**, **LLM output** and **Tool output**.
 
 ## Custom policies and tool call rules
 
@@ -180,7 +203,7 @@ Asks Rego policies you write for a decision on the text. They run on this cell's
 |---|---|---|
 | **Policies it runs** | Your organization's OPA policies, ticked or not. Up to 20. Any one that denies the text decides. Select **New policy** to write one. | None |
 | **When a policy denies the text** | **Block the text**: stop it, with the policy's reasons; also when OPA cannot answer. **Flag it**: let it through as it was, and note the policy's reasons. | **Block the text** |
-| **What it checks** | **Prompts and answers**: what is sent to the model, and what it says. **Also check tool calls**: and each tool call the model asks for, before it is made, and what the tool returned. | **Prompts and answers** |
+| **Where it runs** | **LLM input**, **LLM output**, **Tool input** and **Tool output**, ticked or not. OPA is the one check that can run at all four. | **LLM input** and **LLM output** |
 
 Policies belong to the organization. Every guardrail that ticks a policy runs the same one, so changing it changes them all.
 
@@ -195,7 +218,33 @@ Decides each tool call a model asks for, before it is made, with Cedar rules you
 
 <Warning>Once this check is on, a tool call that no rule permits is blocked. A `forbid` overrides any `permit`. With no rules, every tool call is blocked, so the editor will not save it on with none.</Warning>
 
-Reads tool calls only. Rules belong to the guardrail and are saved with it.
+Runs at **Tool input** only, so it has no **Where it runs** setting. Rules belong to the guardrail and are saved with it.
+
+## AI-judged rules
+
+Judges text against rules you write in words, such as "The answer must not promise a refund". A TypeSafe model decides, for each rule, whether it applies to the text and whether the text passes or fails it.
+
+| Setting | Values | Default |
+|---|---|---|
+| **Model** | A TypeSafe model of the LLM gateway's providers. Only TypeSafe's models judge these rules, and every guardrail names its own. | None: choose one |
+| **When a rule fails** | **Block the text**: a high or critical violation stops it; lower ones are noted. **Flag it**: let the text through as it was, and note every violation. | **Block the text** |
+| **Rules** | Up to 50 rules. Each has the fields below. Select **Add a rule** to add one. | No rules |
+
+| Field | Values |
+|---|---|
+| **Name** | Up to 100 characters, for example `No refund promises`. |
+| **Severity** | **Low**, **Medium**, **High** or **Critical**. With **Block the text**, only **High** and **Critical** block. |
+| **What it checks** | The rule, in words, up to 2,000 characters. For example "The answer must not promise a refund or any compensation." |
+| **What a violation says** | Up to 300 characters, for example "Only a person may promise a refund". |
+| **Where it is judged** | **LLM input**, **LLM output** and **Tool output**, ticked or not. All three by default. **Tool input** is greyed: "A tool call is decided, not read". |
+
+The check has no **Where it runs** setting of its own. It runs wherever one of its rules is judged.
+
+The model is asked through the LLM gateway, once for each check, with the virtual key `guardrails-compliance`. The gateway's content rules skip that key. When the gateway cannot run the model, the card says "AI-judged rules can't run yet", and why.
+
+The editor will not save the check on without a rule ("Add a rule, or turn the check off.") or without a model ("Choose the TypeSafe model that judges the rules.").
+
+<Info>A guardrail made before this check kept these rules under **Compliance**. They move here the next time the guardrail is saved, each judged at the stages it was judged at before.</Info>
 
 ## Cloud provider guardrails
 
@@ -213,7 +262,7 @@ Runs a guardrail made in AWS Bedrock: its content filters, denied topics, word f
 | **Guardrail** | A Bedrock guardrail in that account and region, as discovery found it. When discovery has found none, type its ID or ARN. | None: choose one |
 | **Version** | `DRAFT`, or a published version number. A numbered version stays as it was; the draft follows every edit in AWS. When the guardrail you chose has another version, **Use version *N*** sets the version discovery found. | `DRAFT` |
 
-Reads prompts and answers.
+Can run at **LLM input**, **LLM output** and **Tool output**.
 
 ### Azure content safety
 
@@ -225,7 +274,7 @@ Blocks hate, self-harm, sexual and violent text that Azure AI Content Safety sco
 | **What it blocks** | **Hate**, **Self-harm**, **Sexual**, **Violence**. | All four |
 | **Severity** | 1 to 7. Blocks at this severity and above: lower blocks more. | 2 |
 
-Reads prompts and answers.
+Can run at **LLM input**, **LLM output** and **Tool output**. It shares **Where it runs** with the other Azure checks that are on.
 
 ### Azure Prompt Shields
 
@@ -235,7 +284,7 @@ Blocks prompts that Azure finds a jailbreak or prompt attack in.
 |---|---|---|
 | **Connection** | An Azure AI Content Safety connection. | None: choose one |
 
-Reads prompts only.
+Can run at **LLM input** and **Tool output**. It shares **Where it runs** with the other Azure checks that are on.
 
 ### Azure personal data
 
@@ -247,7 +296,7 @@ Finds personal data with Azure AI Language, and redacts or blocks each kind.
 | **What to look for** | **Names**, **Emails**, **Phone numbers**, **Addresses**, **Card numbers**, **US social security numbers**, **US bank account numbers**, **IP addresses**. For each ticked kind, **Redact** or **Block**. | None ticked: every category Azure finds, redacted |
 | **Language** | The language of the text, as Azure names it, for example `en`. | `en` |
 
-Reads prompts only.
+Can run at **LLM input** and **Tool output**. It shares **Where it runs** with the other Azure checks that are on.
 
 ### Google Model Armor
 
@@ -260,7 +309,7 @@ Screens text against a Model Armor template: prompt injection, jailbreaks, harmf
 | **What it does** | **Block on a match**, or **Rewrite the text** (de-identify what matched). | **Block on a match** |
 | **When it fails** | **Enforce: block on a match**; **Enforce, and let text through on an error**; **Audit only: record, never block**. | **Enforce: block on a match** |
 
-Reads prompts and answers.
+Can run at **LLM input**, **LLM output** and **Tool output**.
 
 ## Who can use it
 
