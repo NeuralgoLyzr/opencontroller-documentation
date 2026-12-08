@@ -1,0 +1,158 @@
+---
+title: "Questionnaires"
+description: "What a questionnaire asks, who answers and reviews it, and how its answers are sent, accepted or sent back."
+sidebarTitle: "Questionnaires"
+icon: "list-checks"
+---
+
+<Badge>Anyone signed in</Badge>
+
+A **questionnaire** is a set of questions your organization asks about a use case, or about one kind of asset in it. The answers are what the governance team reads before it approves a use case. Each question has an answer type, and some need proof.
+
+Questionnaires come from the **library**. When a use case's start is approved, the library's questionnaires that fit are attached to it: the use case's own questionnaire, and one for each asset of a kind a questionnaire asks about.
+
+## Words
+
+| Term | Meaning |
+|---|---|
+| **section** | A group of questions in a questionnaire, with one reviewer. A section is accepted or sent back as a whole. |
+| **assignee** | The person or team who answers a questionnaire in a use case. Any member of an assignee team can answer. |
+| **reviewer** | The person, or the governance team, who reads a section's answers and accepts it or sends it back. |
+| **version** | One round of answers to a questionnaire in a use case. A new version starts when the answers must change after they were held by an approval. |
+| **label** | A tag on a question, such as **EU AI Act**. The governance team can attach a questionnaire with only the questions of some labels. |
+| **proof** | A link or a file that backs an answer. A question marked **Needs proof** needs one. |
+
+## The library
+
+<Badge>Admin to edit, Viewer to read</Badge>
+
+Go to **Govern** > **Questionnaires** to see every questionnaire at its latest published version: what it **Asks about**, how many questions it has, and when it is asked.
+
+{/* SCREENSHOT: questionnaires-library | full | Govern > Questionnaires with the five built-in questionnaires and one of your own, Add questionnaire at the top right. */}
+
+OpenController comes with these:
+
+| Questionnaire | Asks about | Asked |
+|---|---|---|
+| **Use case intake** | The use case | Of every use case, answered by its owner |
+| **Agent questions** | Each agent | When a use case holds an agent |
+| **MCP server questions** | Each MCP server | When a use case holds an MCP server |
+| **Model card** | Each model | When a use case holds a model |
+| **AI controls** | The use case | Only when the governance team adds it. Its 12 questions need proof and carry the labels **AI baseline**, **EU AI Act**, **ISO/IEC 42001** and **NIST AI RMF**. |
+
+You cannot edit a built-in questionnaire. Select **Duplicate** to make your own copy, then change it.
+
+### Versions in the library
+
+A questionnaire in the library has versions. A **draft** is the one you edit. **Publish** fixes it: a published version never changes, and new use cases get it. Use cases that already have an older version keep it.
+
+- **Add questionnaire** starts a new one as an empty draft.
+- **New version** starts a draft from the latest published version.
+- **Edit questions** changes a draft.
+- **Restore this version** copies an older version into the next draft.
+- **Settings** sets the name, the **Introduction**, and when it is attached.
+- **Archive** stops a questionnaire from being attached. **Delete** removes one no use case or asset has used.
+
+### When a questionnaire is attached
+
+**Asks about** is chosen once:
+
+- **Use cases**: one per use case. Turn on **Ask it when a use case is described** to ask it of every use case.
+- **One kind of discovered asset**: one per asset. **Attach it by** **Asset kind** or **Provider**, not both. It is attached to every asset of those kinds, or from those providers, in a use case.
+
+### Questions
+
+Each question has a type: **One line**, **Text**, **Yes or no**, **One choice**, **Several choices**, **Number**, **Date** or **Person**. A question can be **Required**, **Needs proof**, carry **Labels**, and **Prefill from** a value discovery found on the asset. A prefilled answer waits for the assignee to confirm it.
+
+Each section has a **Reviewer**: **Governance team** (the default) or **A person**.
+
+## Answer a questionnaire
+
+<Badge>Assignee</Badge>
+
+You get an email when a questionnaire is given to you or your team. It shows under **To answer**, or **For my team**, in [My tasks](/govern/my-tasks).
+
+{/* SCREENSHOT: questionnaire-answer | full | A questionnaire To answer: the Due date, a prefilled answer with Confirm, a question with Needs proof and its Attach and Add a link as proof buttons, and Send answers at the bottom. */}
+
+<Steps>
+  <Step title="Answer each question">
+    Your answers save as you go. Select **Confirm** on each answer discovery prefilled. If a question does not fit, select **Does not apply** and fill in **Why it does not apply**.
+  </Step>
+  <Step title="Add proof">
+    On a question that needs proof, select **Add a link as proof** (an `http` or `https` link) or **Attach** a file.
+  </Step>
+  <Step title="Send the answers">
+    Select **Send answers**. It works once every required question is answered, every needs-proof answer has proof, and every prefill is confirmed. Each section's reviewer gets an email.
+  </Step>
+</Steps>
+
+A version's state is one of:
+
+| State | Meaning |
+|---|---|
+| **To answer** | The assignee answers. |
+| **Answered** | Sent. The reviewers read it. |
+| **Sent back** | A reviewer asked for fixes. The assignee fixes the named questions and selects **Send answers again**. |
+| **Accepted** | Every section is accepted. |
+
+### Files
+
+Files can be proof on an answer, or part of a comment.
+
+- At most 50 MB each, and 10 on one answer or comment.
+- PNG, JPEG, GIF and WebP images show in the page. Other files download.
+- You can remove a file from an answer only before the answers are sent, and only if you added it.
+
+<Note>Files need a file store set up for your deployment. Without one, a file you attach shows in red with **files need a file store (FILES_PROVIDER)**, and is not kept. Links as proof still work.</Note>
+
+## Review a section
+
+<Badge>Reviewer</Badge>
+
+When answers are sent, each section's reviewer gets an email, and the section shows under **To accept** in their [My tasks](/govern/my-tasks).
+
+- **Accept section** accepts it. When the last section is accepted, the version is **Accepted**. When every questionnaire of the use case is accepted, the governance team gets an email: the use case is ready for its [final approval](/govern/approval-chain).
+- **Send back** asks for fixes. Write a note and pick the questions to fix. The assignee gets an email. Sections already accepted keep their accept.
+- **Pass the review on** gives the section to another person or to the governance team, for this version only. Nobody is told.
+
+<Warning>Nobody accepts a section they answered in. When the reviewer answered in a section, the governance team accepts it.</Warning>
+
+If answers in an accepted section change, that section loses its accept and waits again.
+
+## Pass on and due dates
+
+- **Pass on** gives a questionnaire to a new assignee, who gets an email. The owner or the governance team can do it.
+- **Due date** is the date a questionnaire is due. It starts as the use case's **Answers due by**. The owner or the governance team can change it for one questionnaire. [Reminders](/govern/my-tasks#reminders) follow it.
+
+## Add a questionnaire to a use case
+
+<Badge>Governance team</Badge>
+
+After a start is approved, the governance team can select **Add questionnaire** on the use case to ask one more, for example **AI controls**. Choose the **Questionnaire**, and, if you want, **Only questions labelled** and a **Due date**. It goes to the owner.
+
+## Comments
+
+Each question has **Comments**. Use them to ask about an answer instead of sending the section back.
+
+- Comments are only on the newest version. Older versions are read only.
+- The owner, the assignee, the section's reviewer, the governance team, and anyone tagged in that thread can write.
+- A comment has text (at most 10,000 characters), files, or both. A key or password typed into a comment is masked.
+- **Reply** answers in the thread. **Resolve** closes it, and **Reopen** opens it again. **Show resolved** shows closed threads. Only the writer edits or removes a comment. Removing a comment removes its files.
+- When someone comments, the assignee, the reviewer (or the governance team) and the thread's earlier writers get an email.
+
+### Tag a person
+
+Use **Tag a person** to bring someone into a question. You can tag a person OpenController knows, or an address in your organization's email domains. You cannot tag a team.
+
+A tagged person gets an email, can read the whole use case, and can write in that thread. The question shows under **Mentions** in their [My tasks](/govern/my-tasks) until they reply or select **Dismiss**.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Approval chain" icon="signature" href="/govern/approval-chain">
+    What happens after every questionnaire is accepted.
+  </Card>
+  <Card title="My tasks" icon="list-todo" href="/govern/my-tasks">
+    Where your questionnaires and reviews wait.
+  </Card>
+</CardGroup>

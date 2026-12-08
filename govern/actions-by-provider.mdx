@@ -56,8 +56,10 @@ Claude also has actions of its own: **Stop sessions**, **Turn tools off or on**,
   <Step title="Turn on control for the provider">
     Every action needs the provider's **Control** credential, which is separate from the read-only one used for discovery. Each integration page says how to add it: [AWS](/integrations/aws#turn-on-control-optional), [Microsoft](/integrations/microsoft#turn-on-control-optional), [Google Cloud](/integrations/gcp#turn-on-control-optional), [Snowflake](/integrations/snowflake#turn-on-control-optional), [Cloudera](/integrations/cloudera#turn-on-control-optional), [Salesforce](/integrations/salesforce#turn-on-control-optional). For Anthropic, add a control key: an Admin API key, or, for Managed Agents, deployments and MCP servers, a key linked to a service account with the admin role that is in each workspace.
   </Step>
-  <Step title="Register the agent and get it approved">
-    Where your deployment runs the registry, every action waits until the agent is registered **and an Admin has approved the registration**. This includes **Unblock**. A shadow or pending agent's controls show dimmed; selecting one opens **Register it first**. Assets your registry policy doesn't govern, such as Claude members, aren't held to this. See [Registry](/govern/registry) and [Approvals](/govern/approvals).
+  <Step title="Get the agent registered">
+    Where your deployment runs the registry, every action waits until the agent is registered, which happens when a [use case](/govern/use-cases) that holds it is approved. A shadow agent's controls, or those of an agent awaiting approval, show dimmed. Selecting one opens **Register it first**, with a button to open each use case that holds the agent. Assets your registry policy doesn't govern, such as Claude members, aren't held to this. See [Registry](/govern/registry).
+
+    An **Admin** can stop an agent that is not registered yet, with a reason: block it, remove someone's access, end org-wide access, stop its sessions or turn a tool off. The Admin can also unblock it. Delete and every other action still wait. Each use case that holds the agent records the stop; an agent in no use case is sent to its owner. See [Blocked before registration](/govern/use-cases#blocked-before-registration).
   </Step>
   <Step title="Open the agent's Access card">
     In [AI Inventory](/discover/ai-inventory), select the agent, open the **Identity & access** tab and find the **Access** card. Every action on this page is a button on that card, except **Route through gateway**, which is on the **LLM gateway** card below it.
@@ -66,7 +68,7 @@ Claude also has actions of its own: **Stop sessions**, **Turn tools off or on**,
 
 - Every action on the **Access** card asks for a **Reason**, kept in the agent's **Change history** card and the [audit log](/administer/audit-log).
 - A change shows as pending (for example, **Block pending**) for a short while, until OpenController reads the agent again and sees it.
-- Actions need the **Operator** role. **Route through gateway** needs **Admin**.
+- Actions need the **Operator** role. **Route through gateway**, and a stop of an agent that is not registered, need **Admin**.
 
 ## Share
 
@@ -225,7 +227,7 @@ Why some actions show — in the table:
     The Access card and the rest of an agent's page.
   </Card>
   <Card title="Registry" icon="book-marked" href="/govern/registry">
-    Register an agent so actions can be taken on it.
+    How an agent is registered, so actions can be taken on it.
   </Card>
   <Card title="Connect your accounts" icon="plug" href="/discover/connect-accounts">
     Add an integration and its Control credential.

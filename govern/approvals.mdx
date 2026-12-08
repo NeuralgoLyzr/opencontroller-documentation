@@ -1,66 +1,43 @@
 ---
-title: "Review and approve requests"
-description: "Decide the registration requests that wait under Approvals, so each asset is registered or stays shadow."
+title: "Approvals"
+description: "What waits under Approvals now, and where registrations are decided instead."
 sidebarTitle: "Approvals"
 icon: "stamp"
 ---
 
-Approving a request registers the asset: it moves from **Shadow AI** to the **Registry**, with its owner and purpose on record. Rejecting it leaves the asset shadow.
+<Badge>Admin to decide, Viewer to read</Badge>
 
-<Note>
-Before you start:
-- Your deployment runs the registry (the Register and control block). If not, the page says **Approvals is not part of this organization's opencontroller**.
-- Deciding needs the **Admin** role (`registry:decide`). Anyone with **Viewer** can read the queue.
-- Someone has requested a registration, from [Shadow AI](/discover/shadow-ai), the asset's details, or [Register external agent](/govern/registry#register-an-external-agent).
-</Note>
+<Note>Needs **Skills**. Without it, the page says **Approvals is not part of this organization's opencontroller**.</Note>
 
-## Decide a request
+**Approvals** is the queue of skill versions proposed from machines. When someone edits a copy of a library skill on their machine and proposes it as the skill's next version, the proposal waits here. Approving it adds it to the library, scanned and not live. Rejecting it leaves the library as it is.
+
+Go to **Govern** > **Approvals**. **Waiting** lists the proposals to decide, and **Decided** the approved and rejected ones. The steps are in [Approve a version proposed from machines](/govern/skills/library#approve-a-version-proposed-from-machines).
+
+## Registrations are decided by use cases
+
+Approvals no longer decides whether an asset is registered. An asset is registered when a [use case](/govern/use-cases) that holds it is approved: its last signature registers every asset in it. There is no request to approve or reject, and no separation of duties setting. The [approval chain](/govern/approval-chain) decides who signs, and bars the people who worked on the use case.
+
+To get a shadow asset registered:
 
 <Steps>
-  <Step title="Open Approvals">
-    Go to **Govern** > **Approvals**.
+  <Step title="Start a use case">
+    On **Shadow AI** or **AI Inventory**, pick the asset and select **Start approval**. See [Start approval](/govern/use-cases#start-approval).
   </Step>
-  <Step title="Find the request">
-    The **Pending** tab lists each request with its **Asset**, **Kind**, **Owner**, and who requested it and when. Type in **Search** to find a request by name, owner or purpose.
-
-    {/* TODO verify: the Pending table header reads Asset, Kind, Owner, Checks, Requested, but the requester and time show under Checks and the Requested column is empty. Check the console before capturing approvals-list. */}
-
-    {/* SCREENSHOT: approvals-list | crop | Approvals on the Pending tab. Owners and requesters blurred. */}
-    <Frame caption="Approvals, Pending">
-      <img src="/images/govern/approvals-list.png" alt="The Approvals page on the Pending tab, with the requests waiting and the Approve selected and Reject selected buttons." />
-    </Frame>
+  <Step title="Answer and review">
+    The questionnaires are answered and their sections accepted. See [Questionnaires](/govern/questionnaires).
   </Step>
-  <Step title="Read the request">
-    Select the row. A side panel shows the **Owner** (marked **from the platform** when the platform names them), the **Purpose**, who **Requested** it and when, the **Policy** version, and the **History**. Select the link named after its kind (for example, **Agent in the inventory**) to open the asset.
-  </Step>
-  <Step title="Approve or reject">
-    - Select **Approve**. In **Approve registration**, add a **Note** if you want, then select **Approve**.
-    - Or select **Reject**. In **Reject registration**, type **Why is it rejected?** (required), then select **Reject**.
+  <Step title="Sign">
+    The approval chain signs. The use case is **Approved**, and the asset is listed on [Registry](/govern/registry).
   </Step>
 </Steps>
-
-<Warning>If **Separation of duties** is on in [Policies](/govern/policies), you cannot approve a request you made yourself. **Approve** is greyed out and says **You requested it: another administrator approves it**. It is on by default.</Warning>
-
-## Withdraw a request
-
-The person who requested a registration, or an Admin, can withdraw it while it waits. Open the request and select **Withdraw**, then **Withdraw** again in **Withdraw request**. The asset stays shadow.
-
-## Check it worked
-
-- A message says *asset name* **registered**, or *asset name* **rejected; it stays shadow**.
-- An approved asset is listed on [Registry](/govern/registry), and its **Registration** card says **Registered**.
-- A rejected, revoked or withdrawn request moves to the **Decided** tab. The **Outcome** column shows **Rejected**, **Revoked** or **Withdrawn**. Open it to read who decided and why.
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Registry" icon="book-marked" href="/govern/registry">
-    See the approved assets.
+  <Card title="Use cases" icon="folder-kanban" href="/govern/use-cases">
+    Start the approval of an AI system.
   </Card>
-  <Card title="Set registry policies" icon="scale" href="/govern/policies">
-    Turn separation of duties on or off.
-  </Card>
-  <Card title="Find shadow AI" icon="eye" href="/discover/shadow-ai">
-    Request more registrations.
+  <Card title="Skills and versions" icon="history" href="/govern/skills/library">
+    Approve a skill version.
   </Card>
 </CardGroup>

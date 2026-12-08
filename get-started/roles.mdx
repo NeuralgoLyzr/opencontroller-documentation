@@ -1,6 +1,6 @@
 ---
 title: "Roles and permissions"
-description: "What the Viewer, Operator, Admin and Owner roles can do, and how people get a role."
+description: "What the Viewer, Operator, Admin and Owner roles can do, the roles OpenController adds for governance and skills, and how people get a role."
 sidebarTitle: "Roles"
 icon: "users-round"
 ---
@@ -11,19 +11,23 @@ Each role can do everything the one above it can, and more.
 
 | Role | Can |
 |---|---|
-| **Viewer** | Read everything: inventory, findings, registry, scans, integrations, guardrails, traces and spend. Ask Ctrl. |
-| **Operator** | Also run scans, verify integrations, request registrations, try guardrails, and read prompts and answers in traces. |
-| **Admin** | Also manage integrations, approve registrations, make guardrails, see guardrail violations, and manage members, service accounts, virtual keys and modules. |
+| **Viewer** | Read everything: inventory, findings, registry, use cases, scans, integrations, guardrails, traces and spend. Ask Ctrl. |
+| **Operator** | Also run scans, verify integrations, try guardrails, read prompts and answers in traces, and sign approval steps: the **Team approval** of their teams' use cases, and steps that name them or their team. |
+| **Admin** | Also manage integrations, start an approval for any team, send assets to their owners, set up governance, revoke registrations, approve skill versions, make guardrails, see guardrail violations, and manage members, service accounts, virtual keys and modules. |
 | **Owner** | Also set up single sign-on, change who gets which role, and make other owners. |
 
 ## Common tasks
 
 | Task | Least role |
 |---|---|
-| Read the inventory, findings and registry; ask Ctrl | **Viewer** |
-| Run a scan, verify an integration | **Operator** |
-| Request a registration, try a guardrail | **Operator** |
-| Connect an integration, approve a registration | **Admin** |
+| Answer a questionnaire or review a section you are named for | Any role, or none through single sign-on |
+| Read the inventory, findings, registry and use cases; ask Ctrl | **Viewer** |
+| Run a scan, verify an integration, try a guardrail | **Operator** |
+| Sign a use case's **Team approval**, or a step that names you | **Operator**, or **use-case-approver** |
+| Start an approval for a team you are in | **Admin**, or **use-case-creator** |
+| Connect an integration; send assets to their owners | **Admin** |
+| Set up governance: its settings, approval chain and questionnaires | **Admin** |
+| Approve a skill version proposed from machines | **Admin**, or **skill-reviewer** |
 | Make guardrails, see guardrail violations | **Admin** |
 | Manage virtual keys, members and service accounts | **Admin** |
 | Change Ask Ctrl's settings and role; turn the MCP server on or off | **Admin** |
@@ -37,9 +41,21 @@ You get the highest role given to you by any of these:
 - **Role mappings**: with single sign-on, your identity provider's groups map to roles in **Settings** > **Role mappings**.
 - **The default role**: given to anyone signed in that nothing else covers.
 
-If you see **No access yet** after signing in, you have no role. Ask an administrator for one, then sign in again.
+If you see **No access yet** after signing in, you have no role. Ask an administrator for one, then sign in again. With **Governance** on, a person who signs in through single sign-on with no role sees **My tasks** and **Use cases** instead, with only the use cases they work in.
 
 <Note>A workspace always has at least one **Owner**. The first account is its owner, and the last owner cannot be removed.</Note>
+
+## Roles OpenController adds
+
+OpenController adds these roles once, when the feature that needs them is on. They are in **Settings** > **Roles**, and you give them like any other role.
+
+| Role | With | Can |
+|---|---|---|
+| **use-case-creator** | **Governance** | Start an approval for a team they are in, with assets they pick on **AI Inventory**. |
+| **use-case-approver** | **Governance** | Sign the **Team approval** of their teams' use cases, and decide their starts. |
+| **skill-reviewer** | **Skills** | Read the skills, and approve or reject the skill versions proposed from machines. |
+
+Neither governance role reads every use case. See [Who can read a use case](/govern/use-cases#who-can-read-a-use-case). Members of the governance team need no role for its work: being in the team is enough.
 
 ## Custom roles and the full list
 

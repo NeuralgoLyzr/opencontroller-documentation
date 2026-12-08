@@ -1,0 +1,92 @@
+---
+title: "My tasks"
+description: "The one list of everything that waits for you in governance, the reminders you get, and every email governance sends."
+sidebarTitle: "My tasks"
+icon: "list-todo"
+---
+
+<Badge>Anyone signed in</Badge>
+
+**My tasks** is the list of what waits for you, and for your teams, in governance: questionnaires to answer, sections to review, starts and steps to approve, assets that need a use case, and comments that tag you. Every task also comes by email, and each email links to its task.
+
+You need it because a use case passes through many hands. My tasks shows you only your part, so you never search for it.
+
+Go to **Govern** > **My tasks**. A person who signs in through your identity provider with no role sees it too, with only their own tasks.
+
+{/* SCREENSHOT: my-tasks | full | Govern > My tasks for a team approver: the tabs To answer, To accept, For my team, Needs a use case, Start to approve, To approve and Mentions with counts, To approve open with one use case. Emails blurred. */}
+
+## The tabs
+
+Each tab is a list, the oldest task first, at most 100. A tab you have no use for is hidden unless it holds something.
+
+| Tab | What is in it | Shown to |
+|---|---|---|
+| **To answer** | Questionnaires given to you by name, to answer or to fix after a send back. | Everyone |
+| **To accept** | Sections you review whose answers were sent. The governance team sees the sections given to it. | Everyone |
+| **For my team** | Questionnaires given to a team you are in. Any member can answer. | Team members |
+| **Needs a use case** | Assets an Admin sent to you or your team. | Team members |
+| **Start to approve** | Use cases waiting to start that you may approve or decline. Never one you started. | Team approvers, the governance team |
+| **To approve** | Use cases whose waiting step you sign. For the governance team, also use cases whose questionnaires are all accepted and whose final approval has not started. | Approvers, the governance team |
+| **Mentions** | Comments that tag you, until you reply or select **Dismiss**. | Everyone |
+
+### Needs a use case
+
+An Admin sends assets with no use case to the team or person who should own them (see [Send to owner](/govern/use-cases#send-to-owner)). For each group of assets, choose one:
+
+- **Start approval**: start a new use case with them. See [Start approval](/govern/use-cases#start-approval).
+- **Add to a use case I own**: add them to one of yours.
+- **Not mine…**: pass them to the right person or team in **Who should have them**. You can pass assets on once. After that, they go back to the Admin.
+- **No longer used…**: say the assets are not used any more. The Admin is told.
+
+## Reminders
+
+OpenController reminds whoever holds up a use case in review or with changes asked:
+
+| Who | Reminded by |
+|---|---|
+| The assignee of a questionnaire not sent | The questionnaire's **Due date** |
+| The reviewer of a section sent and not accepted | The questionnaire's **Due date** |
+| The signer of the step that waits | The use case's **Answers due by** |
+
+The first reminder comes the day before the date. If it is still waiting, one comes the day after, and the owner gets it too. Then one comes every 3 days while it is late. A new due date starts the reminders again. Drafts and use cases waiting to start get no reminders.
+
+## Emails
+
+Governance emails go through your organization's mail server. An email to a team goes to the members added to it by hand, and to the members of its identity provider groups. A group's members get it only when your identity provider provisions groups to OpenController through SCIM. Without SCIM, only the members added by hand get it.
+
+Each subject starts with a severity in brackets, such as **[Info]** or **[Medium]**, then says what happened. In the table, *use case*, *questionnaire*, *asset* and *person* stand for the names in the email.
+
+| Email | Subject | Who gets it | When |
+|---|---|---|---|
+| A start waits | *use case* waits for its start to be approved | The governance team, the team's approvers (not the owner or starter) | A use case is started |
+| Start declined | The start of *use case* was declined | The person who started it | The start is declined |
+| Questionnaire assigned | Answer *questionnaire* for *use case*, or Answer *questionnaire* about *asset* in *use case* | The assignee | The start is approved, an asset joins, or a questionnaire is passed on or added |
+| Section waiting | Review *section* of *questionnaire* in *use case* | The section's reviewer | Answers are sent |
+| Section sent back | *section* of *questionnaire* in *use case* was sent back | The assignee | A reviewer sends a section back |
+| Questionnaires accepted | Every questionnaire of *use case* is accepted | The governance team | Every questionnaire is accepted |
+| Step waiting | *use case* waits for your signature | The signers of the step | The step before it is signed |
+| Use case approved | *use case* is approved | The owner | The last step signs |
+| Changes asked | *use case* was sent back | The owner, the assignees named | A signer sends the use case back |
+| Reviewed again | *use case* is reviewed again | The owner, the governance team, the assignees of the new versions | The governance team asks for a new review, or an asset changes |
+| You own a use case | You own *use case* | The new owner | The owner changes |
+| Comment added | *person* commented on *questionnaire* in *use case* | The assignee, the reviewer, the thread's writers | Someone comments |
+| You were tagged | *person* tagged you on *questionnaire* in *use case* | The person tagged | Someone tags them |
+| Asset gone | *use case* has assets no longer found | The owner, the governance team | An asset is gone from the inventory |
+| Uses something new | *use case*'s agents use assets outside it | The governance team | An agent starts to use a new tool, MCP server or model |
+| Blocked | *asset* in *use case* was stopped | The owner, the governance team | An Admin stops an asset before registration |
+| Use case closed | *use case* was closed | The owner | The governance team closes it |
+| Cost center no longer active | *code* is no longer active | The owner, the sponsor | The use case's cost center is made inactive |
+| Assets sent to you | *asset* waits for a use case, or *n* assets wait for a use case | The receiver | An Admin sends assets |
+| Not mine, No longer used | *asset* came back | The Admin who sent them | The receiver answers |
+| Due soon, Overdue | Says what waits and when it is due, or that it is overdue | See [Reminders](#reminders) | |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Approval flows" icon="workflow" href="/govern/approval-flows">
+    What each person does, start to end.
+  </Card>
+  <Card title="Questionnaires" icon="list-checks" href="/govern/questionnaires">
+    Answer and review.
+  </Card>
+</CardGroup>

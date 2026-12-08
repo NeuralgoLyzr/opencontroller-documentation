@@ -1,0 +1,148 @@
+---
+title: "Approval flows"
+description: "The life of a use case from draft to approved, and what each person in it sees, gets and does."
+sidebarTitle: "Approval flows"
+icon: "workflow"
+---
+
+<Badge>Anyone signed in</Badge>
+
+This page puts the parts together: how a use case moves from a draft to approved, and what each person does on the way. Each part has its own page: [Use cases](/govern/use-cases), [Questionnaires](/govern/questionnaires), [Approval chain](/govern/approval-chain) and [My tasks](/govern/my-tasks).
+
+## The life of a use case
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: Save as draft
+    [*] --> WaitingToStart: Start approval
+    Draft --> WaitingToStart: Start approval
+    WaitingToStart --> Draft: Decline start
+    WaitingToStart --> InReview: Approve start
+    InReview --> InReview: Send back a section, then send answers again
+    InReview --> ChangesAsked: A signer sends it back
+    ChangesAsked --> InReview: Nothing named is left to fix
+    InReview --> Approved: The last step signs
+    Approved --> InReview: An asset changes or joins, or a new review
+    Draft --> Closed: Close
+    WaitingToStart --> Closed: Close
+    InReview --> Closed: Close
+    ChangesAsked --> Closed: Close
+    Approved --> Closed: Close
+    Closed --> [*]
+
+    WaitingToStart: Waiting to start
+    InReview: In review
+    ChangesAsked: Changes asked
+```
+
+1. **Draft.** Someone saves a use case without starting it. Nobody else is told.
+2. **Waiting to start.** Someone selects **Start approval**. The governance team and the team's approvers are told. One of them approves or declines the start. A declined start goes back to **Draft**, with the reason.
+3. **In review.** The questionnaires are attached and their assignees told. Assignees answer and send. Reviewers accept each section or send it back. When every questionnaire is accepted, the final approval starts: the [chain](/govern/approval-chain) signs, step by step.
+4. **Changes asked.** A signer sends the use case back with a note. The owner and the named assignees fix what is named. Then the use case is in review again, and the chain signs again from step 1.
+5. **Approved.** The last step signs. The answers are frozen, and the assets are registered. When an asset changes in a way that matters, or an asset joins, or the governance team asks for a new review, the changed questionnaires get a new version and the use case is in review again.
+6. **Closed.** The governance team closes it, from any state. The record stays. The assets are released, and registrations are not revoked.
+
+A use case that was never approved can also be deleted by an Admin. An approved one can only be closed.
+
+## The flow of each person
+
+One person can have several parts. For example, an owner can also answer the intake questionnaire, and a governance team member can also review sections.
+
+### The starter
+
+The person who selects **Start approval**: an **Admin**, a person with the **use-case-creator** role in the team, or a team member an Admin sent the assets to.
+
+- **Sees** the use cases of their teams once the start is approved, if they have a role. Before that, the use cases they started.
+- **Does**: picks the assets, describes the use case, checks who answers and reviews, and selects **Start approval** or **Save as draft**.
+- **Gets** an email if the start is declined, with the reason.
+- **Cannot** approve or decline their own start, or sign the use case.
+
+### The owner
+
+The person who answers for the use case.
+
+- **Sees** the use case always. Its intake questionnaire is under **To answer** in My tasks.
+- **Does**: answers the intake questionnaire, fixes what is sent back, **Edit details**, **Add assets**, **Remove** assets, **Pass on** a questionnaire, changes a questionnaire's **Due date**.
+- **Gets** emails when the use case is approved, sent back, reviewed again or closed, when an asset is gone, and the late reminders of everything in it.
+- **Cannot** sign the use case, change its team, or close it.
+
+### The assignee
+
+The person or team who answers a questionnaire. For a team, any member.
+
+- **Sees** the use case they answer in. The questionnaire is under **To answer** (by name) or **For my team**.
+- **Does**: answers, confirms prefills, marks **Does not apply**, adds proof, selects **Send answers**, fixes what is sent back and selects **Send answers again**, writes comments.
+- **Gets** emails when a questionnaire is given to them, when a section is sent back, when changes are asked of their questionnaire, comments in their questions, and reminders by the questionnaire's **Due date**.
+- **Cannot** accept their own answers or sign the use case.
+
+### The reviewer
+
+A person named as a section's **Reviewer**, or the governance team (the default).
+
+- **Sees** the use cases they review in. Each sent section is under **To accept**.
+- **Does**: reads the answers, selects **Accept section**, **Send back** with a note and the questions to fix, or **Pass the review on**. Writes comments.
+- **Gets** an email when answers are sent, comments in their sections, and reminders by the questionnaire's **Due date**.
+- **Cannot** accept a section they answered in.
+
+### The governance team
+
+The team set in **Settings** > **Governance**. Its members need no role to do this work.
+
+- **Sees** every use case. Starts to decide are under **Start to approve**. Use cases ready for the final approval are under **To approve**.
+- **Does**: approves or declines starts, reviews the sections given to it, signs the first step (**Approve and pass on**), sends back during the final approval, **Add questionnaire**, **Replace signer**, changes the team, **Close…**, and asks for a new review through the API.
+- **Gets** emails when a start waits, when every questionnaire is accepted, when an asset is gone or uses something new, when an asset is blocked, and when a use case is reviewed again.
+- **Cannot** approve a use case they own, started, are an assignee of, or answered in. Another member signs.
+
+### The team's approver
+
+A person with **governance:approve** (the **use-case-approver** role, or **Operator** and up) who is in the use case's team.
+
+- **Sees** the team's use cases, including those waiting to start. Starts are under **Start to approve**. The **Team approval** step, when it waits, is under **To approve**.
+- **Does**: approves or declines the start of their team's use cases, signs **Team approval**, sends back during the final approval while their step waits.
+- **Gets** emails when a start waits and when their step waits, and reminders by **Answers due by**.
+- **Cannot** decide a start they made or a use case they own, or sign one they answered in.
+
+### The sponsor
+
+The person or team named as **Sponsor**. Signs only when the chain has a sponsor step.
+
+- **Sees** the use case once its start is approved.
+- **Does**: signs the sponsor step, or sends back while it waits.
+- **Gets** an email when their step waits, reminders by **Answers due by**, and an email when the cost center is made inactive.
+- **Cannot** sign without **governance:approve**. If they cannot sign, the governance team can **Replace signer**.
+
+### A named signer
+
+A person or team named by a step in **Settings** > **Governance**.
+
+- **Sees** the use case once its start is approved. Their step, when it waits, is under **To approve**.
+- **Does**: signs their step, or sends back while it waits.
+- **Gets** an email when their step waits, and reminders by **Answers due by**.
+- **Cannot** sign without **governance:approve**, or sign a use case they work in as owner, starter or assignee.
+
+### A person with no role
+
+Someone who signs in through your identity provider but has no role in OpenController.
+
+- **Sees** **My tasks** and **Use cases**, with only the use cases they work in: as owner, assignee, reviewer or tagged person.
+- **Does** the work of those parts: answer, review and comment.
+- **Gets** the emails of those parts.
+- **Cannot** read any other use case, start one, open the library, or sign. A step that names them waits until the governance team selects **Replace signer**.
+
+### Someone outside the use case
+
+A person with a role but no part in this use case, such as an approver of another team.
+
+- **Sees** nothing of it, unless their role reads every use case (**Viewer** and up). The page says it is not found.
+- **Can join** when someone tags them in a comment. Then they read the whole use case and write in that thread.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Use cases" icon="folder-kanban" href="/govern/use-cases">
+    Start a use case.
+  </Card>
+  <Card title="My tasks" icon="list-todo" href="/govern/my-tasks">
+    What waits for you.
+  </Card>
+</CardGroup>
