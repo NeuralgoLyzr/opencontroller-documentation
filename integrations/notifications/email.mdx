@@ -17,8 +17,9 @@ network may take mail without a sign-in. Each connection is one server and one s
 
 <Info>
 **The default connection.** If your OpenController already sent its own email through an SMTP server, that server
-appears once as an email connection named **SMTP server**. It sends to OpenController's recipients list. While no
-fallback receivers are set, it is the fallback. Edit it like any other connection.
+appears once as an email connection named **SMTP server**, with the server's sender and its name. It sends to
+OpenController's recipients list. While no fallback receivers are set, it is the fallback. Edit it like any other
+connection.
 </Info>
 
 ## Before you start
@@ -50,14 +51,15 @@ The server must accept a username and password (SMTP AUTH). OpenController signs
         **Notifications only**, select **Add** beside **Email (SMTP)**.
       </Step>
       <Step title="Fill in Connect Email (SMTP)">
-        {/* SCREENSHOT: notif-email-form | crop | Integrations > Connect > Email (SMTP): the Connect Email (SMTP) dialog, Name SES alerts, Host email-smtp.us-east-1.amazonaws.com, Port 587, Security STARTTLS, Sender alerts@example.com, Username and Password filled in (password shown as dots). Crop to the dialog. */}
-        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-email-form.png" alt="The Connect Email (SMTP) dialog with host, port, security, sender and sign-in filled in." />
+        {/* SCREENSHOT: notif-email-form | crop | Integrations > Connect > Email (SMTP): the Connect Email (SMTP) dialog, Name SES alerts, Host email-smtp.us-east-1.amazonaws.com, Port 587, Security STARTTLS, Sender OpenController <alerts@example.com>, Username and Password filled in (password shown as dots). Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-email-form.png" alt="The Connect Email (SMTP) dialog with host, port, security, a named sender and sign-in filled in." />
 
         - **Name**: how people will recognize it, up to 80 characters.
         - **Host**: the server's name alone, for example `email-smtp.us-east-1.amazonaws.com`.
         - **Port**: 587 if left empty.
         - **Security**: **STARTTLS** (the default), **TLS**, or **None (inside your network only)**.
-        - **Sender**: the one address the email comes from, for example `alerts@example.com`.
+        - **Sender**: the one address the email comes from, alone or after the name mail shows, for example
+          `alerts@example.com` or `Ops Team <alerts@example.com>`.
         - **Username** and **Password** (optional): both, or neither. No password with **None**.
 
         Select **Save channel**. The connection is on as soon as it is saved.
@@ -120,7 +122,7 @@ What fails for good becomes a dead letter, and the fallback receivers are told. 
 | What you see | Why | Fix |
 |---|---|---|
 | *must be a server's name or address, with no scheme or port* under **Host** | A URL, or `host:port` | Give the name alone, and the port in **Port**. |
-| *must be one email address* under **Sender** | A display name, or more than one address | Give the address alone, for example `alerts@example.com`. |
+| *must be one email address* under **Sender** | More than one address, or a name with a comma not in quotes | Give one address, alone or after a name, for example `"Ops, EMEA" <alerts@example.com>`. |
 | *needs settings.username* under **Password**, or the other way round | One without the other | Give both, or neither. |
 | *cannot be set with settings.security none* under **Password** | A password over an unencrypted connection | Choose **STARTTLS** or **TLS**, or sign in with none. |
 | *is required again when settings.host changes* (or *settings.port*) under **Password** | The host or port changed, and the password was left empty | Type the password again. |
