@@ -1,0 +1,95 @@
+---
+title: "Templates"
+description: "Write the message an event sends once, for email, Slack and plain text, and preview it before you save."
+sidebarTitle: "Templates"
+icon: "file-text"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A **template** is the message sent for an event, one per kind of alert. You write it once, and the notifications service converts it for each channel: an email, a Slack message, and plain text for webhooks and SIEMs.
+
+A policy picks a template by its name and sends its ID with each event. {/* TODO verify: where in the console a policy is set to use a template by name. */} Events can also send their own subject and text, with no template.
+
+## Find a template
+
+Go to **Settings** > **Notifications** > **Templates**. The list shows each template's **Name**, **Channels**, required **Variables** and when it was **Updated**.
+
+{/* SCREENSHOT: notif-templates | crop | Settings > Notifications > Templates: three templates (Policy violation, Eval regression, Connection failing) with their channel icons, variables (2 required, None) and when updated; New template at the top right. */}
+<Frame caption="Settings > Notifications > Templates">
+  <img src="/images/notifications/notif-templates.png" alt="The Templates list with each template's channels, required variables and when it was updated." />
+</Frame>
+
+Open one to read its **ID**, **Channels**, the format it is **Written in**, its **Required variables** and its **Revision**. Policies send the **ID** as `template_id`. It never changes.
+
+## Make a template
+
+<Steps>
+  <Step title="Start a new template">
+    Select **New template**.
+  </Step>
+  <Step title="Pick the channels">
+    Choose which channels it will be sent to: **Email**, **Slack** or **Plain text**, then select **Continue**. What you choose sets what you write:
+    - **Email** alone: HTML, with a plain-text part made from it.
+    - **Plain text** alone: plain text.
+    - **Slack** alone: Markdown.
+    - Several channels: one Markdown message, converted for each.
+
+    SIEMs and channels you do not choose get the plain text.
+  </Step>
+  <Step title="Name it">
+    Give it a **Name**, for example `Policy violation`. Policies pick a template by this name, so it must be unique in the organization. Add a **Description** if you want.
+  </Step>
+  <Step title="Write the content">
+    Write the **Subject**: one line, shared by every channel. Then write the message. Read values from the event with `{{.data.name}}`, for example `[{{.event.severity | upper}}] {{.data.rule}} blocked on {{.data.agent}}`.
+
+    {/* SCREENSHOT: notif-template-edit | crop | The New template page for Policy violation, Email and Slack chosen: the Slack tab open with the Subject and Shared message on the left, the Slack preview at Severity high on the right. Crop to the Content box. */}
+    <Frame caption="Writing a template, with its Slack preview">
+      <img src="/images/notifications/notif-template-edit.png" alt="The template editor with the subject and shared message on the left and the Slack preview on the right." />
+    </Frame>
+  </Step>
+  <Step title="Set the variables">
+    Under **Variables**, each `{{.data.name}}` the content reads is listed. Mark each **Required** or **Optional**, and give an **Example** for the preview.
+  </Step>
+  <Step title="Create it">
+    Select **Create template**.
+  </Step>
+</Steps>
+
+### Customize one channel
+
+With several channels, a tab shows each one. Select **Customize for** a channel, for example **Customize for Slack**, to write that channel a message of its own, in its own format. A dot on its tab marks it. **Use the shared message** goes back.
+
+### Preview
+
+**Preview** shows how the selected channel shows the message, filled with the examples under **Variables**. Pick a **Severity** to see it at that level. If it says **Does not render with these examples**, fix the content or the examples before you save.
+
+## What the service checks
+
+- An event's data must hold every required variable, or the service refuses the event, and nothing is sent. An optional one is empty when missing.
+- Values from the event are escaped. They cannot mention or link anyone in Slack, or add tags to an email.
+- The content can also read `{{.receiver.name}}`, `{{.event.severity}}` and `{{.event.timestamp}}`, and use `{{if}}`, `{{range}}` and `{{with}}`.
+
+## Change or delete a template
+
+Open the template and select **Edit**, then **Save changes**. Each save makes a new revision. An event keeps the revision it was accepted with, so later edits do not change what it sends.
+
+To delete it, select **Delete** and confirm. Policies that still use it will have their events refused. Events already accepted keep the copy they were accepted with. This cannot be undone.
+
+## Who can use it
+
+- **Viewer** and **Operator** read templates and their previews.
+- **Admin** and **Owner** also make, change and delete them.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">
+    See what each delivery was sent.
+  </Card>
+  <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
+    Add the channels your templates go to.
+  </Card>
+</CardGroup>

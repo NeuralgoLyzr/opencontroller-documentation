@@ -165,6 +165,17 @@
                 ]
               },
               {
+                "group": "Notifications",
+                "pages": [
+                  "notifications/overview",
+                  "notifications/connect",
+                  "notifications/fallback-receivers",
+                  "notifications/templates",
+                  "notifications/delivery-log",
+                  "notifications/delivery-settings"
+                ]
+              },
+              {
                 "group": "Administer",
                 "pages": [
                   "administer/members-roles-teams",
