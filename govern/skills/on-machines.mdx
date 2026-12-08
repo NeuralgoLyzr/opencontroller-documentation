@@ -190,7 +190,7 @@ From an assignment's **⋯** menu, **Set the version served** moves it to anothe
 ## What is kept
 
 - **A report:** each skill's name, its `SKILL.md` header facts, and each file's path, size and SHA-256; the machine's host name and system, whether Claude Desktop is installed, and the email and claude.ai account it says it is signed in as.
-- **Contents**, only while **Collect contents** is on: each file once, for every machine that holds it. A skill takes up to 500 files and 8 MiB.
+- **Contents**, only while **Collect contents** is on: each file once, for every machine that holds it. A skill takes up to 500 files and 8 MiB. A machine that holds files OpenController does not have yet is asked for them at its next report, even when nothing on it changed. This covers skills first reported before **Collect contents** was on, and claude.ai skills Claude Enterprise reports with no files. A file that cannot be sent is asked for three times, then left.
 - **The machine's secret:** each machine enrolls before its first report and gets a secret of its own. OpenController keeps only its hash. Changes go only to a machine that proves it, so the shared reporting key is not enough to take them.
 - A skill gone from a machine is marked gone, not deleted.
 

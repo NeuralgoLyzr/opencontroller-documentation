@@ -15,6 +15,7 @@ People who use claude.ai, Claude Desktop or Cowork keep skills that no machine r
 
 - **A Claude Enterprise connection.** Connect it under **Integrations**, with a **Read key** holding `read:compliance_activities` and `read:plugins`. See [Connect Claude Enterprise](/integrations/anthropic#connect-claude-enterprise).
 - **A control key**, for anything that changes claude.ai: deleting, delivering and publishing the plugin. Add it to the connection as its **Control key**, holding `write:plugins`. While no connection holds one, the Skills policy does not let those switches be turned on, and names the connections that do.
+- **A groups key**, to deliver to teams: the team's claude.ai group is picked from a list read with it. It holds `read:rbac_groups` alone. See [Create the groups key](/integrations/anthropic#connect-claude-enterprise).
 - **Reporting from machines** is on: see [Skills on machines](/govern/skills/on-machines#turn-on-reporting). The server refuses **Read members' claude.ai skills** and **Publish the OpenController plugin in claude.ai** without it.
 
 <Info>The Compliance API's activity feed holds skill events only from when it was turned on for your organization. A skill a member made before then is not seen.</Info>
@@ -24,9 +25,21 @@ People who use claude.ai, Claude Desktop or Cowork keep skills that no machine r
 1. Go to **Govern** > **Skills** > **Policy**. In the row **Discover**, column **claude.ai and Cowork**, turn on **Read members' claude.ai skills**.
 2. Select **Save**.
 
-Every 15 minutes, OpenController reads the skills members wrote or uploaded, and those in members' own plugins. The organization's own skills are left out. To read now, select **Read claude.ai now** on **On machines**.
+Every 15 minutes, OpenController reads the skills members wrote or uploaded, and those in members' own plugins. To read now, select **Read claude.ai now** on **On machines**.
 
-On **On machines**, a skill held only in claude.ai shows **In claude.ai**. Under **Holders**, a copy in claude.ai shows as a **claude.ai account**. Its files are not sent: only its name and description, its owner, the plugin carrying it, claude.ai's version of it, and when it last changed.
+On **On machines**, a skill held only in claude.ai shows **In claude.ai**. Under **Holders**, a copy in claude.ai shows as a **claude.ai account**.
+
+### Descriptions and files
+
+Claude Enterprise gives only a skill's name, its owner, claude.ai's version of it, and when it last changed. For a skill a member made in claude.ai, it gives no description and no file.
+
+They come from a machine that reports. Claude Desktop and Claude Code keep the account's skills on the member's computer, and the OpenController plugin reports them. With **Collect contents** on, their files come too. See [Skills on machines](/govern/skills/on-machines).
+
+The claude.ai account's copy then shows the machine copy's description and files, as one version. It does so only while the copy is the skill as it is now. When the skill gets a new version in claude.ai, the account's copy shows it with no files until a copy of that version is reported.
+
+### The organization's own skills
+
+A skill an Admin makes in claude.ai for everyone is the organization's, not a member's. It is not on **On machines**. A scan lists it in the [AI Inventory](/discover/ai-inventory) as an **Organization skill**, with its version and who made it. See [What a scan reads](/integrations/anthropic#what-a-scan-reads).
 
 ## Delete a member's claude.ai skill
 
@@ -61,20 +74,42 @@ It then waits under **Approvals**: as a registration request, or, for a skill al
 
 ## Deliver team skills in claude.ai
 
-With this on, each skill in a [team marketplace](/govern/skills/deliver#team-marketplaces) goes to claude.ai as a plugin of its own, required for the claude.ai groups of the marketplace's teams, and for no one else. Members get it in claude.ai, Claude Desktop, Cowork and Claude Code.
+With this on, each skill in a [team marketplace](/govern/skills/deliver#team-marketplaces) goes to claude.ai as a plugin, required for the claude.ai groups of the marketplace's teams, and for no one else. Members get it in claude.ai, Claude Desktop, Cowork and Claude Code.
 
 Before you start, sync each team's group to claude.ai from your identity provider, through SCIM.
 
 1. In the Skills policy for the **Organization**, in the row **Deliver**, column **claude.ai and Cowork**, turn on **Deliver team skills as claude.ai plugins**. It needs **Serve the marketplace** and a control key. Select **Save**.
 2. For each team, pick the team under **Policy for**, and set **Its claude.ai group**. A group is one team's: a group another team has is not offered, and the group with the team's name is suggested. Select **Save**.
 
-It is off until an Admin turns it on, as it changes what claude.ai gives people. Delivery runs every 15 minutes, and at once with **Deliver now** on a team marketplace's **Delivery** tab. A skill waits while none of its teams has a claude.ai group (**None: its skills wait**). A group reached by one library skill from several marketplaces gets it once, at the lowest version.
+It is off until an Admin turns it on, as it changes what claude.ai gives people. A skill waits while none of its teams has a claude.ai group (**None: its skills wait**).
 
-The **Delivery** tab shows **Last delivered**, and which skills are in step, not delivered, or waiting for a claude.ai group. A failing delivery is said once, with where to fix it.
+### When it is delivered
+
+Delivery runs every 15 minutes. To deliver now, go to **Govern** > **Skills** > **Marketplaces** and select **Deliver all now**. It delivers every team marketplace at once.
+
+The button says **Delivering…** while it runs, and the rows update as skills go through. A message then says how many skills are in step, waiting for a group, or not delivered. One delivery runs at a time. Selected while one is running, including the one every 15 minutes, it shows that one.
+
+A team marketplace's **Delivery** tab shows **Last delivered**, and which skills are in step, not delivered, or waiting for a claude.ai group. A failing delivery is said once, with where to fix it.
+
+### One plugin for each name
+
+claude.ai keeps one plugin under a name, and a plugin has one version. So a skill that several team marketplaces list under the same name is **one plugin** in claude.ai:
+
+- It goes to the groups of all those marketplaces' teams.
+- It has the **lowest** version any of the marketplaces serves. A marketplace that holds a skill at an older version holds it for every team that gets it under that name.
+- On the other marketplaces, the skill's row says **Held by** the marketplace that holds it.
+- A skill given to everyone in claude.ai shares the plugin too.
+- The plugin is deleted when nothing delivers it any more. A marketplace that takes the skill out only takes its teams' groups off it.
+
+To give teams different versions of a skill, list it under a different **Name here** in one of the marketplaces. A name of its own is a plugin of its own.
+
+Two different skills cannot go to claude.ai under one name. The second one shows **Name taken**, and says which marketplace has the name. Rename one of the two.
 
 ### Give a skill to everyone in claude.ai
 
 Open the skill, select the **Delivery** tab, and under **Everyone in claude.ai**, pick **Available to install** or **Required for everyone**. **Not given to everyone** takes it back. It is delivered within 15 minutes, at its live version, while **Deliver team skills as claude.ai plugins** is on. This needs the **Operator** role.
+
+If a team marketplace also lists the skill under the same name, the two share one plugin, at the lower of the two versions. See [One plugin for each name](#one-plugin-for-each-name).
 
 ## Report Cowork's skills
 
@@ -123,14 +158,14 @@ Of the activity feed, only skill events are read. Of the Plugins API, only membe
 |---|---|
 | **Viewer** | Read the skills in claude.ai on **On machines**, and how each is delivered. |
 | **Operator** | Also give a library skill to everyone in claude.ai. |
-| **Admin** | Also turn on the switches, read claude.ai now, delete a member's skill, share a claude.ai skill with the organization, set the Cowork reporting key, and select **Publish now** and **Deliver now**. |
+| **Admin** | Also turn on the switches, read claude.ai now, delete a member's skill, share a claude.ai skill with the organization, set the Cowork reporting key, and select **Publish now** and **Deliver all now**. |
 | **Owner** | The same as Admin. |
 
 ## Next steps
 
 <CardGroup cols={2}>
   <Card title="Connect Claude Enterprise" icon="plug" href="/integrations/anthropic#connect-claude-enterprise">
-    Add the read key and the control key.
+    Add the read key, the control key and the groups key.
   </Card>
   <Card title="Deliver skills" icon="store" href="/govern/skills/deliver">
     Set up team marketplaces.
