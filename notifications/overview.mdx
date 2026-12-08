@@ -20,13 +20,13 @@ The **notifications service** does the delivering. It takes each event, writes a
 
 ## How an event travels
 
-Three senders send events to the service:
+An event names its sender, one of three:
 
 - **rekori**: the LLM gateway, for its policy blocks and alerts.
 - **evals**: the evals service.
 - **platform**: OpenController itself.
 
-{/* TODO verify: that the LLM gateway and the evals service send their events to the notifications service today, and through what (the policy gate). */}
+Today only OpenController itself sends events. The LLM gateway and the evals service do not send yet.
 
 ```mermaid
 flowchart LR

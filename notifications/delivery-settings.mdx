@@ -61,7 +61,7 @@ Turning a connection off is different: nothing is sent while it is off. See [Con
 
 The notifications service cannot report its own outage, so OpenController does. While events have waited 15 minutes or more for the service, OpenController emails its recipients list through its own SMTP server. It sends at most one email an hour. The email says how many events wait, since when, and the last error.
 
-This email is sent only if an SMTP server is set up for OpenController itself. {/* TODO verify: where an Admin sets OpenController's own SMTP server and recipients list; no console page for them was found. */}
+This email is sent only if an SMTP server is set up for OpenController itself. An Admin sets that server and the recipients list through the API, at `$OC/v1/notifications/email` and `$OC/v1/notifications/recipients`; the console has no page for them.
 
 Events wait and are not lost. OpenController keeps sending them until the service takes them. One the service has not taken within a week expires.
 

@@ -21,7 +21,7 @@ SIEMs are not fallback receivers. They get every event their filter takes, whate
 
 Left unset, the fallback receiver is the **SMTP server** connection: a copy of the SMTP server OpenController itself sends email through. It sends to OpenController's recipients list, each person from their own lowest severity. **Channels** marks it **Default fallback receiver**.
 
-OpenController makes this connection only when an SMTP server is set up for it. Without one, **Fallback receivers** says **None** until you pick a channel. {/* TODO verify: where an Admin sets OpenController's own SMTP server and recipients list; no console page for them was found. */}
+OpenController makes this connection only when an SMTP server is set up for it. Without one, **Fallback receivers** says **None** until you pick a channel. An Admin sets that server and the recipients list through the API, at `$OC/v1/notifications/email` and `$OC/v1/notifications/recipients`; the console has no page for them.
 
 ## Choose the fallback receivers
 

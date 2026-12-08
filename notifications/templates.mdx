@@ -11,7 +11,7 @@ icon: "file-text"
 
 A **template** is the message sent for an event, one per kind of alert. You write it once, and the notifications service converts it for each channel: an email, a Slack message, and plain text for webhooks and SIEMs.
 
-A policy picks a template by its name and sends its ID with each event. {/* TODO verify: where in the console a policy is set to use a template by name. */} Events can also send their own subject and text, with no template.
+An event names the template to use by its ID, chosen by whoever sends it. Events can also send their own subject and text, with no template.
 
 ## Find a template
 
