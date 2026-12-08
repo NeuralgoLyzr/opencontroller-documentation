@@ -5,7 +5,7 @@ sidebarTitle: "Modules"
 icon: "layout-grid"
 ---
 
-**LLM Gateway**, **Observability**, **Evals** and **Fine-tuning** each run on an endpoint you choose. OpenController keeps the credential and calls the endpoint itself. The browser never holds it.
+**LLM Gateway**, **Observability**, **Evals**, **Fine-tuning** and **Notifications** each run on an endpoint you choose. OpenController keeps the credential and calls the endpoint itself. The browser never holds it.
 
 <Note>The module must be on for your organization. A module that is off is not listed in **Settings**, and its pages are hidden. Whoever runs your OpenController turns modules on or off in its configuration. {/* TODO verify: how a customer on the hosted product asks for a module to be turned on. */} The module's service must also be running and reachable from OpenController.</Note>
 
@@ -16,6 +16,7 @@ Go to **Settings** and select the module under **Modules**. Each module's own me
 - **Base URL** is where OpenController reaches the module, for example `https://clickhouse.example.com:8443`, or `http://clickhouse:8123` beside a local stack.
 - **Observability** (ClickHouse): **Database** defaults to `otel` and **Traces table** to `otel_traces`. Give OpenController a read-only ClickHouse user: it only reads traces.
 - **Fine-tuning** (OpenFinetuner): the **Token** is its API key, or a machine token minted for OpenController. Its console is always shown inside OpenController. If the browser reaches it at another address than the **Base URL**, select **Its console is at another address**.
+- **Notifications** (the notifications service): the **Base URL** is, for example, `https://notifications.example.com`, and the **API key** is the one the service was set up with. Whoever runs your OpenController gives you both. Below **Connection**, the **Delivery** card holds the [delivery settings](/notifications/delivery-settings). See [Notifications](/notifications/overview).
 
 After **Save**, select **Check connection** in the **Connection** box.
 
@@ -23,7 +24,7 @@ After **Save**, select **Check connection** in the **Connection** box.
 
 ## Disconnect a module
 
-**Disconnect** stops OpenController reaching the module and deletes its credential from the secrets manager. Nothing in the module itself changes: the gateway, the trace store, the evals service or the studio keeps running with everything set in it.
+**Disconnect** stops OpenController reaching the module and deletes its credential from the secrets manager. Nothing in the module itself changes: the gateway, the trace store, the evals service, the studio or the notifications service keeps running with everything set in it. While no notifications service is attached, notification connections and templates cannot be changed, and events have nowhere to go.
 
 ## Guardrails
 
