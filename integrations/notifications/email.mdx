@@ -25,6 +25,8 @@ connection.
 ## Before you start
 
 - The server's host and port, and its security: STARTTLS (usually port 587), TLS (usually 465), or none.
+- A server at a public address. For a relay inside your network, ask whoever runs your OpenController to allow that
+  network.
 - A sender address the server lets you send from: for Amazon SES, a verified identity; for Microsoft 365, the mailbox
   that signs in or one it may send as.
 - A username and password from whoever runs the mail service, unless the server takes mail without them.
@@ -126,7 +128,7 @@ What fails for good becomes a dead letter, and the fallback receivers are told. 
 | *needs settings.username* under **Password**, or the other way round | One without the other | Give both, or neither. |
 | *cannot be set with settings.security none* under **Password** | A password over an unencrypted connection | Choose **STARTTLS** or **TLS**, or sign in with none. |
 | *is required again when settings.host changes* (or *settings.port*) under **Password** | The host or port changed, and the password was left empty | Type the password again. |
-| Test: **server error (502)** | Wrong host or port, the wrong security for the port (STARTTLS on 465, TLS on 587), or a refused sign-in | Check the three against the mail service, then the credentials. |
+| Test: **server error (502)** | Wrong host or port, the wrong security for the port (STARTTLS on 465, TLS on 587), a refused sign-in, or a server inside your network | Check the three against the mail service, then the credentials. For a private address, ask whoever runs your OpenController. |
 | Test: **client error (422)** | The server refused an address | Check the test address, and that **Sender** may send through this server. |
 | Test: **Delivered**, but no email | The mail service took it and did not deliver it | Check spam, and the mail service's own log. |
 
@@ -135,7 +137,8 @@ What fails for good becomes a dead letter, and the fallback receivers are told. 
 - The **Password** is kept in your organization's secrets manager, and never shown again or logged. Type it again when
   **Host** or **Port** changes, so no one can send it to a server of their own.
 - STARTTLS and TLS check the server's certificate against **Host**. **None** sends email unencrypted: use it only for a
-  relay inside your network. Unlike the other kinds, email can go to a server at a private address.
+  relay inside your network, and only one whoever runs your OpenController has allowed. As with the other kinds,
+  OpenController reaches a server at a private address only on a network they allow.
 
 ## Remove the connection
 
