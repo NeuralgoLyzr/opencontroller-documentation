@@ -16,7 +16,7 @@ Go to **Settings** and select the module under **Modules**. Each module's own me
 - **Base URL** is where OpenController reaches the module, for example `https://clickhouse.example.com:8443`, or `http://clickhouse:8123` beside a local stack.
 - **Observability** (ClickHouse): **Database** defaults to `otel` and **Traces table** to `otel_traces`. Give OpenController a read-only ClickHouse user: it only reads traces.
 - **Fine-tuning** (OpenFinetuner): the **Token** is its API key, or a machine token minted for OpenController. Its console is always shown inside OpenController. If the browser reaches it at another address than the **Base URL**, select **Its console is at another address**.
-- **Notifications** (the notifications service): the **Base URL** is, for example, `https://notifications.example.com`, and the **API key** is the one the service was set up with. Whoever runs your OpenController gives you both. Below **Connection**, the **Delivery** card holds the [delivery settings](/notifications/delivery-settings). See [Notifications](/notifications/overview).
+- **Notifications** (the notifications service): the **Base URL** is, for example, `https://notifications.example.com`, and the **API key** is the service's admin key (`NOTIFICATIONS_API_KEY`), not its events or resolve key. Whoever runs your OpenController gives you both. Below **Connection**, the **Delivery** card holds the [delivery settings](/notifications/delivery-settings). See [Notifications](/notifications/overview).
 
 After **Save**, select **Check connection** in the **Connection** box.
 
