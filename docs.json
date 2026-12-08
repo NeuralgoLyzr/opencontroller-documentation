@@ -348,6 +348,17 @@
                 "pages": [
                   "integrations/otel"
                 ]
+              },
+              {
+                "group": "Notifications",
+                "pages": [
+                  "integrations/notifications/slack",
+                  "integrations/notifications/webhook",
+                  "integrations/notifications/email",
+                  "integrations/notifications/splunk",
+                  "integrations/notifications/sentinel",
+                  "integrations/notifications/syslog"
+                ]
               }
             ]
           },

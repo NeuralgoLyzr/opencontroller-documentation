@@ -1,0 +1,162 @@
+---
+title: "Splunk"
+description: "Send OpenController notifications to Splunk's HTTP Event Collector, one Splunk event per notification."
+icon: "shield"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A Splunk connection sends notifications to Splunk's **HTTP Event Collector** (HEC), one Splunk event per notification.
+It is a **SIEM**: it receives every event, narrowed by its SIEM filter, not only the events addressed to it.
+OpenController signs in with an **HEC token**.
+
+## Before you start
+
+- Splunk Enterprise or Splunk Cloud Platform with the HTTP Event Collector, and a Splunk administrator to make a token.
+- The index the events go to. The token must be allowed to write to it.
+- A collector at a public address, with a certificate from a public authority. There is no field for a certificate of
+  your own. For a collector inside your network, ask whoever runs your OpenController to allow that network.
+- In OpenController, the **Admin** role.
+
+## Make the token in Splunk
+
+<Steps>
+  <Step title="Turn on tokens">
+    Go to **Settings** > **Data inputs** > **HTTP Event Collector**. In **Global Settings**, make sure tokens are
+    enabled.
+  </Step>
+  <Step title="Make the token">
+    Select **New Token**. Name it, for example `opencontroller`. Leave **Enable indexer acknowledgement** off. Choose
+    the allowed indexes and the default index. OpenController sets its own source type. Copy the **Token Value**.
+  </Step>
+  <Step title="Note the collector's URL">
+    For Splunk Enterprise, it is `https://<host>:8088/services/collector/event`. Splunk Cloud Platform gives its own HEC
+    address: add the path `/services/collector/event`.
+  </Step>
+</Steps>
+
+## Connect it
+
+<Tabs>
+  <Tab title="Console">
+    <Steps>
+      <Step title="Open the form">
+        Go to **Integrations** > **Connect**, and under **SIEMs**, select **Splunk**. Or, under **Notifications
+        only**, select **Add** beside **Splunk**.
+      </Step>
+      <Step title="Fill in Connect Splunk">
+        {/* SCREENSHOT: notif-splunk-form | crop | Integrations > Connect > Splunk: the Connect Splunk dialog, Name Splunk production, Collector URL https://splunk.example.com:8088/services/collector/event, HEC token (shown as dots), Index security, Severity medium and above, Sources rekori and platform ticked, evals unticked. Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-splunk-form.png" alt="The Connect Splunk dialog with the collector URL, token, index and the severity and sources filter." />
+
+        - **Name**: how people will recognize it, up to 80 characters, for example `Splunk production`.
+        - **Collector URL**: the full URL, path included.
+        - **HEC token**: the token's value.
+        - **Index** (optional): left empty, the token's default index.
+        - **Source type** (optional): left empty, `opencontroller:notification`.
+        - **Severity**: the least urgent severity sent: **Every severity**, or a severity and above, such as
+          **medium and above**.
+        - **Sources**: the senders whose events are sent: **rekori**, **evals**, **platform**. At least one stays
+          ticked.
+
+        Select **Save SIEM**. The connection is on as soon as it is saved.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="API">
+    `$OC` is your console's address, for example `https://console.example.com`. `$OC_API_KEY` is the key of a
+    [service account](/administer/service-accounts) with the **Admin** role.
+
+    ```bash
+    curl -X POST "$OC/v1/notifications/connections" \
+      -H "Authorization: Bearer $OC_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "splunk",
+        "name": "Splunk production",
+        "enabled": true,
+        "settings": { "url": "https://splunk.example.com:8088/services/collector/event", "token": "<HEC token>",
+                      "index": "security" },
+        "min_severity": "medium",
+        "skip_sources": ["evals"]
+      }'
+    ```
+
+    `min_severity` is `critical`, `high`, `medium`, `low` or `info`. Left out, every severity is sent. `skip_sources`
+    takes up to two of `rekori`, `evals` and `platform`. The token is never returned. To change the connection, send
+    `PUT /v1/notifications/connections/{id}` with the whole connection, and leave `token` out to keep it, unless the URL
+    changes. To remove it, send `DELETE /v1/notifications/connections/{id}`.
+  </Tab>
+</Tabs>
+
+## What is sent
+
+**Which events.** Every event at or above the connection's **Severity**, from the ticked **Sources**. An event with no
+severity counts as info. An event addressed to the connection reaches it whatever its filter. While the connection is
+off, nothing is sent to it.
+
+**What arrives.** Each event has `source` `opencontroller`, the **Source type** (`opencontroller:notification` by
+default), and its own time as `_time`. Search with `sourcetype="opencontroller:notification"`.
+
+| Field | What it holds |
+|---|---|
+| `event.event.id` | The event's id |
+| `event.event.type` | What happened; `notifications.test` for a test |
+| `event.event.kind` | The sender: rekori, evals or platform |
+| `event.event.severity` | critical, high, medium, low or info |
+| `event.event.timestamp` | When it happened |
+| `event.subject`, `event.text` | The event's message, as plain text |
+| `event.data.*` | The event's data |
+
+## Send a test
+
+On the connection's side card in **Integrations**, select **Send a test**. It sends one event with severity info and
+type `notifications.test`. Search for it in Splunk. **Last test** then shows **Delivered** (the collector took it), a
+**client error** with a 4xx status (the collector refused it, see below), or **server error (502)** (the collector was
+not reached, or its certificate is not trusted).
+
+## Delivery and retries
+
+A 5xx, a 429, or no answer in time is tried again, as the [delivery settings](/notifications/delivery-settings) say. A
+4xx is not. An event that reached no destination stays in the delivery log: **Send *n* unrouted to SIEMs** sends it
+once a SIEM would take it.
+What fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+**Retry dead letters** on the side card. See [Delivery log](/notifications/delivery-log).
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| *must be an https or http URL* under **Collector URL** | Not a full URL | Give the scheme, host, port and path. |
+| *is required again when settings.url changes* under **HEC token** | The URL changed, and the token was left empty | Type the token again. |
+| *Tick at least one source, or turn this SIEM off.* | Every source is unticked | Tick one, or turn the connection off. |
+| Test: **client error (401)** or **(403)** | The token is wrong, or disabled | Check the token, and that tokens are enabled in **Global Settings**. |
+| Test: **client error (400)** | An index the token may not write to, or indexer acknowledgement on | Allow the index on the token. Turn acknowledgement off. |
+| Test: **client error (404)** | The URL's path is not the collector's | End the URL with `/services/collector/event`. |
+| Test: **server error (502)** | Not reached, or Splunk's own self-signed certificate on port 8088 | Check host and port. Give HEC a certificate from a public authority. |
+| Events arrive in the wrong index | **Index** is empty, so the token's default is used | Set **Index**. |
+
+## Secrets and data
+
+- The **HEC token** is kept in your organization's secrets manager, and never shown again or logged. Type it again when
+  **Collector URL** changes, so no one can send it to a collector of their own. An `http://` URL sends it unencrypted.
+- Splunk receives every event the filter lets through, with its subject, text and all of its data. Raise **Severity**,
+  or untick a source, to send less.
+
+## Remove the connection
+
+On its side card, select **Remove**, then **Remove** again to confirm. This cannot be undone: its settings are
+deleted, and events still on their way are not sent. To stop for a while instead, turn it off with the switch on its
+side card. Disable or delete the HEC token in Splunk too.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Read the delivery log" icon="list" href="/notifications/delivery-log">
+    See each event sent to Splunk, and send unrouted events to your SIEMs.
+  </Card>
+  <Card title="Also send to Microsoft Sentinel" icon="shield" href="/integrations/notifications/sentinel">
+    Every SIEM connection receives every event its filter lets through.
+  </Card>
+</CardGroup>

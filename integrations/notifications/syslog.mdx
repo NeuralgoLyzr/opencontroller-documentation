@@ -1,0 +1,161 @@
+---
+title: "Syslog"
+description: "Send OpenController notifications to a syslog server, such as QRadar or ArcSight, as RFC 5424 messages over TLS."
+icon: "scroll-text"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A syslog connection sends notifications to a syslog server, such as the collector of QRadar, ArcSight or another SIEM:
+one **RFC 5424** message per notification, over **TLS**, or over plain TCP inside your network. It is a **SIEM**: it
+receives every event, narrowed by its SIEM filter, not only the events addressed to it.
+
+There is no sign-in. OpenController checks the server's certificate, and sends none of its own.
+
+## Before you start
+
+- A syslog listener that takes RFC 5424 messages over TCP, framed by octet counting (RFC 6587: each message comes after
+  its length and a space), on TLS 1.2 or later. Port 6514 is the usual one for TLS.
+- The server's name or IP address. Over TLS, its certificate must be valid for that name, from a public authority or
+  from one whose certificate you have in PEM.
+- A server at a public address. For a server inside your network, ask whoever runs your OpenController to allow that
+  network.
+- In OpenController, the **Admin** role.
+
+## Set up the syslog server
+
+<Steps>
+  <Step title="Open a listener">
+    Open a TLS listener, or a TCP one inside your network, that parses RFC 5424 with octet-counted framing.
+  </Step>
+  <Step title="Give it a certificate">
+    Give it a certificate for the name OpenController will use. If a private authority signed it, export that
+    authority's certificate as PEM.
+  </Step>
+  <Step title="Open the firewall">
+    Let OpenController reach the port through your firewall.
+  </Step>
+</Steps>
+
+## Connect it
+
+<Tabs>
+  <Tab title="Console">
+    <Steps>
+      <Step title="Open the form">
+        Go to **Integrations** > **Connect**, and under **SIEMs**, select **Syslog**. Or, under **Notifications
+        only**, select **Add** beside **Syslog**.
+      </Step>
+      <Step title="Fill in Connect Syslog">
+        {/* SCREENSHOT: notif-syslog-form | crop | Integrations > Connect > Syslog: the Connect Syslog dialog, Name Syslog production, Host syslog.example.com, Port 6514, Protocol TLS, CA certificate empty, App name empty, Severity medium and above, all Sources ticked. Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-syslog-form.png" alt="The Connect Syslog dialog with host, port, protocol and the severity and sources filter." />
+
+        - **Name**: how people will recognize it, up to 80 characters, for example `Syslog production`.
+        - **Host**: the server's name or address alone, with no scheme or port.
+        - **Port**: 6514 if left empty.
+        - **Protocol**: **TLS** (the default), or **TCP (inside your network only)**.
+        - **CA certificate** (optional): the private authority's certificate, PEM. Then only it is trusted.
+        - **App name** (optional): the messages' APP-NAME; `opencontroller` if left empty.
+        - **Severity**: **Every severity**, or a severity and above, such as **medium and above**.
+        - **Sources**: **rekori**, **evals**, **platform**. At least one stays ticked.
+
+        Select **Save SIEM**. The connection is on as soon as it is saved.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="API">
+    `$OC` is your console's address, for example `https://console.example.com`. `$OC_API_KEY` is the key of a
+    [service account](/administer/service-accounts) with the **Admin** role.
+
+    ```bash
+    curl -X POST "$OC/v1/notifications/connections" \
+      -H "Authorization: Bearer $OC_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "syslog",
+        "name": "Syslog production",
+        "enabled": true,
+        "settings": { "host": "syslog.example.com", "port": "6514", "protocol": "tls" },
+        "min_severity": "medium"
+      }'
+    ```
+
+    `protocol` is `tls` or `tcp`. `ca_certificate` takes a PEM certificate. `min_severity` is `critical`, `high`,
+    `medium`, `low` or `info`. Left out, every severity is sent. `skip_sources` takes up to two of `rekori`, `evals` and
+    `platform`. To change the connection, send `PUT /v1/notifications/connections/{id}` with the whole connection. To
+    remove it, send `DELETE /v1/notifications/connections/{id}`.
+  </Tab>
+</Tabs>
+
+## What is sent
+
+**Which events.** Every event at or above the connection's **Severity**, from the ticked **Sources**. An event with no
+severity counts as info. An event addressed to the connection reaches it whatever its filter. While the connection is
+off, nothing is sent to it.
+
+**What arrives.** One RFC 5424 message per event:
+
+| Part | Value |
+|---|---|
+| PRI | Facility 13 (log audit), with severity critical 2, high 3, medium 4, low 5, info 6; none 5 |
+| TIMESTAMP | The event's own time, UTC |
+| HOSTNAME | `opencontroller` |
+| APP-NAME | **App name**, `opencontroller` by default |
+| MSGID | The event's type; `notifications.test` for a test |
+| MSG | JSON: the event's id, type, sender (`kind`), timestamp and severity under `event`, then `subject`, `text` and `data` |
+
+So a high-severity event begins `<107>1`, and an info one `<110>1`.
+
+## Send a test
+
+On the connection's side card in **Integrations**, select **Send a test**. It sends one info message with the subject
+*Test from opencontroller*. The card then shows **Last test**:
+
+- **Delivered**: OpenController connected and wrote the message. Syslog sends no acknowledgement, so look for the
+  message at the server: a listener that cannot parse it may drop it.
+- **server error (502)**: the server was not reached, the TLS handshake failed, or the write failed.
+- **client error (422)**: a port, protocol or CA certificate OpenController cannot use.
+
+## Delivery and retries
+
+A server that cannot be reached, a failed handshake, or a write that does not finish in time is tried again, as the
+[delivery settings](/notifications/delivery-settings) say.
+What fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+**Retry dead letters** on the side card. See [Delivery log](/notifications/delivery-log).
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| *must be a server's name or address, with no scheme or port* under **Host** | A URL, `host:port`, or an address in brackets | Give the name or IP address alone, and the port in **Port**. |
+| *must be PEM certificates* under **CA certificate** | Not a PEM certificate | Paste it whole, `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`. |
+| Test: **server error (502)** at once | Nothing listens on that port, or the server is inside your network | Check **Host** and **Port**. For a private address, ask whoever runs your OpenController. |
+| Test: **server error (502)** with a TLS listener | The certificate is not from a trusted authority, or not for **Host** | Give **CA certificate**, or use the name the certificate is for. |
+| Test: **server error (502)** after the wait | **TLS** sent to a plain TCP listener | Set **Protocol** to match the listener. |
+| **Delivered**, but nothing at the SIEM | The listener does not parse octet-counted RFC 5424, drops it, or expects TLS | Set the listener to RFC 5424 with octet counting. Match **Protocol**. |
+
+## Secrets and data
+
+- No setting is secret: every one is shown, the CA certificate too. They are still kept in your organization's secrets
+  manager.
+- **TLS** is 1.2 or later, and checks the server's certificate against **Host**. With **CA certificate**, only that
+  authority is trusted. **TCP** sends every notification unencrypted: use it only inside your network.
+- The server receives every event the filter lets through, with its subject, text and all of its data.
+
+## Remove the connection
+
+On its side card, select **Remove**, then **Remove** again to confirm. This cannot be undone: its settings are
+deleted, and events still on their way are not sent. Close the listener, or its firewall rule, if nothing else uses it.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Read the delivery log" icon="list" href="/notifications/delivery-log">
+    See each event sent to the syslog server, and each attempt.
+  </Card>
+  <Card title="Tune delivery settings" icon="sliders-horizontal" href="/notifications/delivery-settings">
+    Change retries, the wait for a receiver, and when a failing connection is paused.
+  </Card>
+</CardGroup>
