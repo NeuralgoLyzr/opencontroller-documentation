@@ -12,7 +12,7 @@ The delivery log lists every event the notifications service received, newest fi
 
 Go to **Settings** > **Notifications** > **Delivery log**. The counts on **Channels**, such as **Dead letters** or **Unrouted**, open the log on that state. A connection's side card opens it on that connection with **Open in Delivery log →**.
 
-{/* SCREENSHOT: notif-delivery-log | crop | Settings > Notifications > Delivery log, All states and All destinations: five events with severity, title, sender line and state chips (Delivered · 2, 1 of 2 delivered with "alerts webhook dead letter", Unrouted, Sending · 1 of 2), and Retry 1 dead letter and Send 1 unrouted to SIEMs at the top. */}
+{/* SCREENSHOT: notif-delivery-log | crop | Settings > Notifications > Delivery log, All states and All destinations: five events with severity, title, sender line and state chips (Delivered · 2; Delivered · 3, the notice of dead letters on alerts webhook; 1 of 2 delivered with "alerts webhook dead letter"; 1 of 2 delivered with "alerts webhook retrying"; Unrouted), and Retry 1 dead letter and Send 1 unrouted to SIEMs at the top. */}
 <Frame caption="Settings > Notifications > Delivery log">
   <img src="/images/notifications/notif-delivery-log.png" alt="The delivery log with each event's severity, title and state, and the retry and send buttons above it." />
 </Frame>
@@ -60,7 +60,7 @@ If no SIEM takes them, a message says so. Connect one, or widen a filter, in **I
 
 Select an event to open its page.
 
-{/* SCREENSHOT: notif-event | crop | An event's page, "Policy violation: block-pii-in-prompts on support-bot": Status Partly delivered, Deliveries 1 of 2 delivered, Received, Deadline, Template Policy violation · rev 3; the Deliveries list with Security on-call Delivered and alerts webhook as a Dead letter with its attempts and Retry now; Details on the right. */}
+{/* SCREENSHOT: notif-event | crop | An event's page, "Policy violation: block-pii-in-prompts on hr-faq-bot": Status Partly delivered, Deliveries 1 of 2 delivered, Received, Deadline, Template Policy violation · rev 3; the Deliveries list with Security on-call Delivered and alerts webhook as a Dead letter with its attempts and Retry now; Details on the right. */}
 <Frame caption="An event's page">
   <img src="/images/notifications/notif-event.png" alt="An event's page with its status, each delivery and its attempts, and the event's details." />
 </Frame>

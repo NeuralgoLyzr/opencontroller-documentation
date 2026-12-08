@@ -45,9 +45,9 @@ Open one to read its **ID**, **Channels**, the format it is **Written in**, its 
   <Step title="Write the content">
     Write the **Subject**: one line, shared by every channel. Then write the message. Read values from the event with `{{.data.name}}`, for example `[{{.event.severity | upper}}] {{.data.rule}} blocked on {{.data.agent}}`.
 
-    {/* SCREENSHOT: notif-template-edit | crop | The New template page for Policy violation, Email and Slack chosen: the Slack tab open with the Subject and Shared message on the left, the Slack preview at Severity high on the right. Crop to the Content box. */}
+    {/* SCREENSHOT: notif-template-edit | crop | The template page for Policy violation, Email and Slack chosen: the Slack tab open with the Subject and Shared message, and below them the Slack preview at Severity high. Crop to the Content box. */}
     <Frame caption="Writing a template, with its Slack preview">
-      <img src="/images/notifications/notif-template-edit.png" alt="The template editor with the subject and shared message on the left and the Slack preview on the right." />
+      <img src="/images/notifications/notif-template-edit.png" alt="The template editor with the subject and shared message, and the Slack preview below them." />
     </Frame>
   </Step>
   <Step title="Set the variables">
