@@ -45,6 +45,8 @@ Every check, its settings and its defaults are in [Guardrail checks](/secure/gua
 
 A guardrail stands on both sides of the model. A prompt passes the prompt checks on its way in. The model's answer passes the answer checks on its way out. When a check decides tool calls, it stands after the model, before the tool runs.
 
+Each check runs at the stages ticked under its **Where it runs**: **LLM input**, **LLM output**, **Tool input** and **Tool output**. By default, every stage it can run at. See [Where a check runs](/secure/guardrails/checks#where-a-check-runs).
+
 ```mermaid
 flowchart LR
   P[Prompt] --> PC[Prompt checks]
@@ -54,9 +56,9 @@ flowchart LR
   AC --> A[Answer]
 ```
 
-- **Prompt checks.** Every check except the Cedar rules reads prompts.
-- **Answer checks.** Only some checks also read answers: Secrets, Keywords, Valid SQL, Valid OpenAPI, Custom policies (OPA), AWS Bedrock guardrail, Azure content safety and Google Model Armor.
-- **Tool call checks.** Tool call rules (Cedar), and OPA when you set it to also check tool calls.
+- **Prompt checks.** The checks that run at **LLM input** or **Tool output**. A tool's output is input the model has not read yet.
+- **Answer checks.** The checks that run at **LLM output**. Every check can, except Personal data, Prompt injection, Azure Prompt Shields, Azure personal data and Tool call rules (Cedar).
+- **Tool call checks.** Tool call rules (Cedar), and OPA when it runs at **Tool input**.
 
 The checks on one side run side by side. When one check blocks the text, the text stops there.
 
@@ -96,12 +98,14 @@ To use it, an **Operator** makes a content rule in **LLM Gateway** > **Content R
 
 1. Select **New guardrail**, and enter a **Name**.
 2. Set **Matches by** to **A guardrail provider**.
-3. Set **Provider** to the guardrail, "*name* (OpenController) · lyzr rai".
-4. Set **Then** to **Block the request** or **Redact what matched**.
-5. Under **Checks**, turn on **Prompts**, **Answers**, or both.
-6. Set **Applies to**: **Every request**, one team, or one key.
-7. Set **When the provider fails**: **Let the request through** or **Block the request**.
-8. Select **Save**.
+3. Set **Provider** to the guardrail, "*name* (OpenController) · lyzr rai". The form hides **Then**, **Checks** and **Replace with**, and says "The guardrail decides: it blocks or redacts as its own checks are set to, wherever they run."
+4. Set **Applies to**: **Every request**, one team, or one key.
+5. Set **When the provider fails**. It starts at **Block the request**. **Let the request through** is the other choice.
+6. Select **Save**.
+
+The rule does what the guardrail decides, at the stages its checks run at. In the rules list, its **Action** says **As the guardrail decides**. To change what is blocked or redacted, or where, change the guardrail's checks, not the rule.
+
+A rule made before this keeps its own **Then** and **Checks** until you edit it. Its form then says "Saving this rule leaves that to the guardrail, in place of what it does now."
 
 See [The gateway's own pages](/llm-gateway/routing/routing-rules) for the content rule form.
 

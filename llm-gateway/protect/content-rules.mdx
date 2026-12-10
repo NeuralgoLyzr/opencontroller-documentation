@@ -36,9 +36,9 @@ Select **Add rule**, or **Start from a template**:
 
 | Field | Choices |
 |---|---|
-| **Action** | **block** refuses the call. **redact** replaces what it found with the **Mask** (`[REDACTED]` by default) and continues. |
+| **Action** | **block** refuses the call. **redact** replaces what it found with the **Mask** (`[REDACTED]` by default) and continues. **as the guardrail decides**, for a Lyzr RAI provider such as a [guardrail from OpenController](/llm-gateway/protect/external-guardrails#guardrails-from-opencontroller): the guardrail blocks what it rejected and masks what it listed, on prompts and answers both. |
 | **On error** | When the check itself fails: **fail closed (safe)** blocks, **fail open** lets the call through |
-| Where | **input (request)**, **output (response)**, or both |
+| Where | **input (request)**, **output (response)**, or both. Not asked with **as the guardrail decides**: the guardrail's checks say where they run. |
 
 **Scope** — **Applies to**: **global (all traffic)**, one **virtual key**, or one **team**. Scoped rules add to global
 rules; they never weaken them.

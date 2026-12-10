@@ -40,6 +40,10 @@ When Rekori is connected to OpenController, every guardrail created in OpenContr
 appears in the **External provider** list of a content rule as `<guardrail name> (OpenController)`, ready to pick, with
 no need to add it under **External Providers**.
 
+When you pick one, the rule's **Action** becomes **as the guardrail decides**: the guardrail blocks what it rejected and
+masks what it listed, on prompts and answers both, as its own checks are set in OpenController. **block** and
+**redact** are still offered.
+
 <Note>
 Change these guardrails in OpenController, not here: OpenController keeps them in step and puts back any change made
 in Rekori. A guardrail can't be deleted in OpenController while a content rule uses it.

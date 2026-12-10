@@ -39,37 +39,39 @@ A saved guardrail goes into the LLM gateway when you save it.
     | **Data-safe** | Data protection | Redacts every kind of personal data; masks secrets | Prompts and answers |
     | **Financial data** | Data protection | Blocks card numbers and US social security numbers; blocks secrets | Prompts and answers |
     | **Prompt attacks** | Threat protection | Prompt injection at the **Strict** level | Prompts |
-    | **Civil conversations** | Content moderation | Toxicity, Sexual content and Gibberish | Prompts |
+    | **Civil conversations** | Content moderation | Toxicity, Sexual content and Gibberish | Prompts and answers |
     | **Strict** | Strictness | Prompt injection, Toxicity, Sexual content and Gibberish at **Strict**; blocks every kind of personal data; blocks secrets | Prompts and answers |
 
     No template turns on Banned topics, Allowed topics or Keywords. Those need your own list.
   </Step>
   <Step title="Name it">
-    The editor opens on its own page, with a **Draft** badge. It goes through the steps in order. The first is **Name and purpose**:
+    The editor opens on its own page, with a **Draft** badge. Its sections are listed one under another, and **Name and purpose** is open:
 
     - **Name**: up to 80 characters, for example `Customer support`.
     - **What it is for** (optional): up to 500 characters, for example "What the support agents may be sent and say".
-
-    Select **Continue**.
   </Step>
   <Step title="Turn on the checks you need">
-    Each next step is one group of checks: **Data protection**, **Threat protection**, **Content moderation**, **Custom rules and format**, **Custom policies (OPA)**, **Tool call rules (Cedar)** and **Cloud provider guardrails**.
+    Each next section is one group of checks: **Data protection**, **Threat protection**, **Content moderation**, **Custom rules and format**, **Custom policies (OPA)**, **Tool call rules (Cedar)**, **Compliance**, **AI-judged rules** and **Cloud provider guardrails**.
 
-    Each check is a card with a switch. Turn the switch on, and the check's settings open under it. The small tag on the card says what the check reads: **Prompts**, **Prompts and answers**, **Tool calls**, or, for OPA set to also check tool calls, **Prompts, answers and tool calls**.
+    Select a section's name to open or close it. Open them in any order, several at once, or select **Expand all**, then **Collapse all**. A closed section lists the checks that are on in it, or says "Nothing on".
 
-    {/* SCREENSHOT: gr-create-editor | crop | The guardrail editor for a new guardrail "Customer support" from the Customer-facing assistant template: the header with the Draft badge and "from the Customer-facing assistant template", the path strip, the steps on the left with Data protection open, and the Try it panel on the right. Leave the console sidebar out. */}
+    Each check is a card with a switch. Turn the switch on, and the check's settings open under it. The small tag on the card says what the check reads: for example **Prompts**, **Prompts and answers**, **Tool calls**, or **Prompts, answers and tool calls**.
+
+    {/* SCREENSHOT: gr-create-editor | crop | The guardrail editor for a new guardrail "Customer support" from the Customer-facing assistant template: the header with the Draft badge and "from the Customer-facing assistant template", the path strip, the sections on the left with Data protection open and Expand all above them, and the Try it panel on the right. Leave the console sidebar out. */}
     <Frame caption="The guardrail editor">
-      <img src="/images/guardrails/gr-create-editor.png" alt="The guardrail editor with its steps on the left, Try it on the right and the path above." />
+      <img src="/images/guardrails/gr-create-editor.png" alt="The guardrail editor with its sections on the left, Try it on the right and the path above." />
     </Frame>
 
     For example, the **Personal data** card has **What to look for**. Tick each kind of personal data, then choose **Redact** or **Block** for it.
 
-    Every check and its settings are in [Guardrail checks](/secure/guardrails/checks). Select **Continue** to go to the next step, or **Back** to go back.
+    Under **Where it runs**, each check has a box for each stage: **LLM input**, **LLM output**, **Tool input** and **Tool output**. Every stage it can run at starts ticked. Untick a stage to stop the check there. See [Where a check runs](/secure/guardrails/checks#where-a-check-runs).
+
+    Every check and its settings are in [Guardrail checks](/secure/guardrails/checks).
 
     <Tip>While you work, type a sample prompt in **Try it** on the right. It runs on the settings on screen, saved or not. See [Try a guardrail](/secure/guardrails/try-it). Trying needs the **Operator** role or above.</Tip>
   </Step>
-  <Step title="Review">
-    The **Review** step says what the guardrail does, in a sentence. Under it is each group and what is on in it. Select **Change** next to a group to go back to it.
+  <Step title="Read what it does">
+    Under the sections, **What this guardrail does** says it in a sentence, and whether it is in the LLM gateway.
   </Step>
   <Step title="Create it">
     Select **Create guardrail**. You see "*Customer support* saved" (with your guardrail's name), and the editor now shows the saved guardrail.
@@ -81,8 +83,8 @@ A saved guardrail goes into the LLM gateway when you save it.
 ## Edit a guardrail
 
 1. Go to **Runtime** > **Guardrails** and select the guardrail's name.
-2. The editor opens on its first group of checks. Select **Change** on any step to open it.
-3. Change what you need. The footer says how many checks are on, for example "5 of 18 checks on".
+2. The editor opens with every section closed. Each one lists the checks that are on in it. Select a section to open it, or select **Expand all**.
+3. Change what you need. The footer says how many checks are on, for example "5 of 21 checks on".
 4. Select **Save changes**. To undo what you changed, select **Discard changes**.
 
 If you leave the page with changes not saved, you see **Discard your changes?**. Select **Keep editing** to stay, or **Discard and leave**.
@@ -109,7 +111,7 @@ If content rules in the LLM gateway use the guardrail, it cannot be deleted. Rem
 ## Check it worked
 
 - The guardrail is in the **Runtime** > **Guardrails** list, with its line of checks and its sentence.
-- Within minutes, the row shows the **LLM gateway** badge. In the editor, the **Review** step says "In the LLM gateway: a content rule there can use it."
+- Within minutes, the row shows the **LLM gateway** badge. In the editor, under **What this guardrail does**, it says "In the LLM gateway: a content rule there can use it."
 - To make it act on gateway calls, add a content rule that uses it. See [In the LLM gateway](/secure/guardrails/list#in-the-llm-gateway).
 
 ## Next steps

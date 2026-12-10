@@ -106,10 +106,10 @@ Each hook reads the current message only, so you can send the whole conversation
 |---|---|---|
 | `llm_input` | The request you're about to send | The last message, when the user sent it |
 | `llm_output` | The model's response | The reply's text |
-| `pre_tool` | The model's response | Each tool call in it, before it is made, with the guardrail's Cedar rules and OPA policies |
+| `pre_tool` | The model's response | Each tool call in it, before it is made, with the guardrail's Cedar rules, and its OPA policies when OPA runs at **Tool input** |
 | `post_tool` | The request carrying tool results | Each tool result, before the model reads it |
 
-`post_tool` runs the prompt checks, because a tool's output is input the model has not seen.
+Each check runs only at the hooks ticked under its **Where it runs**: `llm_input` is **LLM input**, `llm_output` **LLM output**, `pre_tool` **Tool input** and `post_tool` **Tool output**. See [Where a check runs](/secure/guardrails/checks#where-a-check-runs).
 
 ### The answer
 
@@ -239,6 +239,7 @@ sequenceDiagram
 | `PostToolUse`: after `Read`, `Bash`, `WebFetch` or an MCP tool runs | The tool's output, at `post_tool` | The tool has run, and Claude is told its output was blocked. |
 
 - **Only blocking acts.** A check set to redact lets the text through: Claude Code cannot rewrite a prompt.
+- **Answers are never sent.** Claude Code's hooks send prompts, tool calls and tool output, never Claude's answer. A check that runs only at **LLM output** never runs for Claude Code.
 - **A guardrail that cannot be reached never stops work.** Claude Code carries on when a hook fails, and shows why.
 - **Long tool output.** The prompt checks read only the first 512 KiB of a tool's input or output. A hook request over the API's size limit (1 MiB by default) fails, and Claude Code goes on with that step unchecked.
 
