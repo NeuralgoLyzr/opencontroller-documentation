@@ -113,8 +113,8 @@ MCP connections are not granted `USE CONNECTION`, which would let the principal 
 principal cannot list is still found through the agents that use it.
 
 A principal limited to `all-apis:read` is discovered in full, since discovery only reads. Spend runs a query on a SQL
-warehouse, which a read-only token may be refused: if **Spend** shows **needs permission** for such a principal, give it
-the `all-apis` scope. Before version 0.325.1, a read-only principal is refused at **Sign in** (`HTTP 403 access_denied`,
+warehouse, which Databricks refuses a read-only token (`HTTP 403`, "cannot send a POST request to this endpoint"): to
+read spend, give the principal the `all-apis` scope. Before version 0.325.1, a read-only principal is refused at **Sign in** (`HTTP 403 access_denied`,
 "Scopes 'all-apis' are not assigned to the client"): upgrade, or give it `all-apis`.
 
 If you set a **Control service principal**, Verify adds a **Control sign in** check that only proves it can get a
