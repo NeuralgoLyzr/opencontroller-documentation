@@ -84,12 +84,14 @@ One `POST` per event, with `Content-Type: application/json`:
              "severity": "high" },
   "subject": "<subject>",
   "text": "<text>",
-  "data": { "<name>": "<value>" }
+  "data": { "<name>": "<value>" },
+  "actions": [{ "label": "Open in opencontroller", "url": "https://console.example.com/…", "style": "primary" }]
 }
 ```
 
 `kind` is the sender: `rekori`, `evals` or `platform`. `subject` and `text` are the event's message as plain text, and
-`data` is the event's data. The body has a few more fields. Ignore the ones you don't use.
+`data` is the event's data. `actions` is the event's [buttons](/notifications/templates#buttons), each with its `label`, `url` and `style` (`primary`,
+`default` or `danger`), and is left out when it has none. The body has a few more fields. Ignore the ones you don't use.
 
 ### Check the signature
 

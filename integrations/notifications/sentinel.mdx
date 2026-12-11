@@ -37,10 +37,11 @@ connection's own app, not the one the [Microsoft integration](/integrations/micr
 
     ```json
     [{ "TimeGenerated": "2026-12-08T10:00:00Z", "EventId": "e1", "EventType": "t", "EventKind": "k",
-       "EventGroup": "g", "Severity": "info", "Subject": "s", "Text": "t", "Data": { "k": "v" } }]
+       "EventGroup": "g", "Severity": "info", "Subject": "s", "Text": "t", "Data": { "k": "v" },
+       "Actions": [{ "label": "l", "url": "u", "style": "primary" }] }]
     ```
 
-    `TimeGenerated` must be a datetime, `Data` dynamic, and the rest strings. Then open the rule's **JSON View**, and
+    `TimeGenerated` must be a datetime, `Data` and `Actions` dynamic, and the rest strings. Then open the rule's **JSON View**, and
     note `immutableId` (`dcr-…`) and the stream's name under `streamDeclarations`:
     `Custom-OpenControllerNotifications_CL` for the table above.
   </Step>
@@ -127,6 +128,10 @@ off, nothing is sent to it.
 | `Severity` | critical, high, medium, low or info |
 | `Subject`, `Text` | The event's message, as plain text |
 | `Data` | The event's data |
+| `Actions` | The event's [buttons](/notifications/templates#buttons), if it has any: each one's `label`, `url` and `style` |
+
+A table made before `Actions` was in the sample has no such column, and Azure drops it. Add `Actions` as a dynamic
+column to the table and to the rule's stream to keep the buttons.
 
 ## Send a test
 

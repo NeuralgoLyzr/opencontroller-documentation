@@ -103,7 +103,7 @@ off, nothing is sent to it.
 | HOSTNAME | `opencontroller` |
 | APP-NAME | **App name**, `opencontroller` by default |
 | MSGID | The event's type; `notifications.test` for a test |
-| MSG | JSON: the event's id, type, sender (`kind`), timestamp and severity under `event`, then `subject`, `text` and `data` |
+| MSG | JSON: the event's id, type, sender (`kind`), timestamp and severity under `event`, then `subject`, `text`, `data` and, if it has any, the event's `actions` |
 
 So a high-severity event begins `<107>1`, and an info one `<110>1`.
 
