@@ -58,6 +58,22 @@ The destinations are **connections**, made in **Integrations**. Each connection 
 
 An event that names no one goes to the [fallback receivers](/notifications/fallback-receivers), and so does word of a connection failing.
 
+## What OpenController sends
+
+OpenController sends its own events with the [built-in templates](/notifications/templates#built-in-templates), and emails each one to the people it names. An event that names no one goes to OpenController's recipients list, each person from their own lowest severity. So does one whose people have no email address, for example a member who has left.
+
+### Governance notices
+
+Use cases send notices as they move through governance:
+
+- A notice that waits for a decision, such as a start, a step or a section waiting, and the approval and review reminders, uses **Approval request**. It names who asks, and has **Approve** and **Decline** buttons that open the use case.
+- Every other notice uses **Alert**, with an **Open in opencontroller** button.
+- A use case's notices share one thread. When a start is approved or declined, or a step signed, the people it waited for get the alert again, marked **Resolved**, or **Declined** in grey.
+- The person who approved, declined or signed is not emailed about it.
+- A reminder expires after 24 hours, when the next one is due.
+
+To send governance notices to Slack or a webhook too, go to **Settings** > **Governance** and pick the connections under **Also send governance notices to**. Email and SIEM connections are not offered there: email goes to the people a notice names, and SIEMs already get every event their filter lets through.
+
 ## Attach the module
 
 Notifications works only once the notifications service is attached. Until then, **Integrations** offers no channels or SIEMs, and connections cannot be made, changed or removed.
