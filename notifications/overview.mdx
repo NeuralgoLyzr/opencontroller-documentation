@@ -13,9 +13,9 @@ Notifications tell your people and your systems when something needs them: a cal
 
 The **notifications service** does the delivering. It takes each event, writes a copy for every destination, and delivers it. A delivery that fails is tried again until it arrives or its deadline passes.
 
-{/* SCREENSHOT: notif-channels | full | Settings > Notifications > Channels: the Overview card (Attached at https://notifications.example.com · delivering · last event 2 minutes ago, with the seven counts), Fallback receivers with Security on-call and SMTP server (secops@example.com, oncall@example.com), a SIEM list with Splunk production, and a Channels list with Security on-call (Slack), alerts webhook (failing) and SMTP server. */}
+{/* SCREENSHOT: notif-channels | full | Settings > Notifications > Channels on the Overview tab: the tabs Overview, Channels, SIEMs and Fallback, and the Overview card (Attached at https://notifications.example.com · delivering · last event 2 minutes ago, with the seven counts). */}
 <Frame caption="Settings > Notifications > Channels">
-  <img src="/images/notifications/notif-channels.png" alt="The Channels page with the service overview, the fallback receivers, the SIEMs and the channels, each with its state." />
+  <img src="/images/notifications/notif-channels.png" alt="The Channels page on its Overview tab, with the service's state and its counts, and tabs for the channels, SIEMs and fallback receivers." />
 </Frame>
 
 ## How an event travels

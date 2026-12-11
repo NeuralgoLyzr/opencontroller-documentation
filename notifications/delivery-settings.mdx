@@ -10,11 +10,11 @@ icon: "sliders-horizontal"
 
 Delivery settings decide how the notifications service sends to every connection: how often it tries again, how long it waits, and when it gives up on a connection for a while. One set applies to all connections.
 
-Go to **Settings** > **Modules** > **Notifications**. The **Delivery** card is below **Connection**.
+Go to **Settings** > **Modules** > **Notifications**. The **Delivery** tab holds how deliveries are retried. The **Log and pausing** tab holds how long the log keeps events and when a connection is paused.
 
-{/* SCREENSHOT: notif-delivery-settings | crop | Settings > Modules > Notifications, the Delivery card only, at the defaults: Retries 10, First retry after 90, Wait for a receiver 30, the schedule line, Success codes 200, 201, 202, 204, and Log and pausing (on restart) with Keep the log 0, Pause after 120, Failures in a row 10. */}
-<Frame caption="The Delivery card">
-  <img src="/images/notifications/notif-delivery-settings.png" alt="The Delivery card with the retry, timeout and success code settings, and the log and pausing settings." />
+{/* SCREENSHOT: notif-delivery-settings | crop | Settings > Modules > Notifications on the Delivery tab, at the defaults: the tabs Connection, Delivery and Log and pausing, then Retries 10, First retry after 90, Wait for a receiver 30, the schedule line, and Success codes 200, 201, 202, 204. */}
+<Frame caption="The Delivery tab">
+  <img src="/images/notifications/notif-delivery-settings.png" alt="The Delivery tab with the retry, timeout and success code settings." />
 </Frame>
 
 ## The settings
@@ -29,7 +29,7 @@ Go to **Settings** > **Modules** > **Notifications**. The **Delivery** card is b
 | **Pause after** | 120 hours | How long a connection fails before it is paused, 0 to 8760 hours. 0 never pauses. |
 | **Failures in a row** | 10 | The fewest failures in a row before a connection is paused, 1 to 1000. |
 
-Under the first three, the card says when a failing delivery is tried again, and when it is given up. With the defaults, it is given up about 1.1 days after the first attempt.
+Under the first three, the tab says when a failing delivery is tried again, and when it is given up. With the defaults, it is given up about 1.1 days after the first attempt.
 
 Any other 2xx or 4xx answer than the success codes is not tried again. A 429 or 5xx is.
 
@@ -37,13 +37,13 @@ Any other 2xx or 4xx answer than the success codes is not tried again. A 429 or 
 
 <Steps>
   <Step title="Edit the values">
-    Change the values on the **Delivery** card.
+    Change the values on the **Delivery** or **Log and pausing** tab.
   </Step>
   <Step title="Save">
-    Select **Save**. A message says **Delivery settings saved**. Every connection has the first four within seconds. While they are on their way, the card says **Reaching** *n* **connections…**.
+    Select **Save**. A message says **Delivery settings saved**. Every connection has the first four within seconds. While they are on their way, the tab says **Reaching** *n* **connections…**.
   </Step>
   <Step title="Restart the service, if asked">
-    **Keep the log**, **Pause after** and **Failures in a row**, under **Log and pausing**, take effect only after a restart. The card says **Saved, not running yet** and names them. Select **Restart the service**, then **Restart**.
+    **Keep the log**, **Pause after** and **Failures in a row**, on the **Log and pausing** tab, take effect only after a restart. The tab says **Saved, not running yet** and names them. Select **Restart the service**, then **Restart**.
   </Step>
 </Steps>
 
@@ -53,7 +53,7 @@ The service stops within seconds and starts again with the saved settings. Deliv
 
 A connection that keeps failing for **Pause after** hours, with at least **Failures in a row** failures, is paused. Its deliveries are held, and the [fallback receivers](/notifications/fallback-receivers) are told.
 
-**Settings** > **Notifications** > **Channels** shows **Paused by the circuit breaker** and how many deliveries it holds. Fix the destination, then select **Resume**. The held deliveries are sent. Any past its event's deadline expires instead, and you can [retry it](/notifications/delivery-log#retry-dead-letters).
+The **Channels** tab of **Settings** > **Notifications** > **Channels** shows **Paused by the circuit breaker** and how many deliveries it holds. Fix the destination, then select **Resume**. The held deliveries are sent. Any past its event's deadline expires instead, and you can [retry it](/notifications/delivery-log#retry-dead-letters).
 
 Turning a connection off is different: nothing is sent while it is off. See [Connect a channel or a SIEM](/notifications/connect#turn-a-connection-off-and-on).
 
@@ -65,7 +65,7 @@ This email is sent only if an SMTP server is set up for OpenController itself. A
 
 Events wait and are not lost. OpenController keeps sending them until the service takes them. One the service has not taken within a week expires.
 
-To check the service now, select **Check** on the **Overview** card in **Channels**.
+To check the service now, go to **Settings** > **Notifications** > **Channels** and select **Check** on the **Overview** tab.
 
 ## Who can use it
 
