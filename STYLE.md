@@ -99,8 +99,15 @@ the images dropped in later by file name:
 | content rule | A rule in the LLM gateway that runs a guardrail on calls, to block or redact. |
 | violation | A block or redaction a content rule made. |
 | identity provider | A sign-in service (Okta, Entra ID, Auth0, Keycloak) that issues tokens. |
-| module | An optional part that can be on or off for an organization (LLM Gateway, Observability, Evals, Fine-tuning, Guardrails). |
+| module | An optional part that can be on or off for an organization (LLM Gateway, Observability, Evals, Fine-tuning, Guardrails, Notifications). |
 | service account | A non-human account with an API key, for apps and automation. |
+| notification connection | A place notifications are delivered to, made in Integrations: a channel or a SIEM. |
+| channel | A notification connection that receives the events addressed to it (Slack, webhook, email). |
+| SIEM | A notification connection that receives every event, narrowed by its SIEM filter (Splunk, Microsoft Sentinel, syslog). |
+| SIEM filter | What a SIEM is sent: a lowest severity, and the senders it skips. |
+| fallback receiver | A channel that gets the events that name no receiver, and word of a connection failing. |
+| delivery log | The list of every event the notifications service received, and how each delivery went. |
+| dead letter | A delivery that ran out of retries or passed its deadline. It can be retried. |
 
 ## Look (the console's own, from opencontroller-documentation)
 

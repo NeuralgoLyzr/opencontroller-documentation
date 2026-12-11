@@ -1,0 +1,172 @@
+---
+title: "Webhook"
+description: "Send each OpenController notification to an endpoint of your own as signed JSON, and check the signature."
+icon: "webhook"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A webhook connection sends each event to an endpoint of your own, as JSON in a `POST`. It is a **channel**: it
+receives the events addressed to it, and, as a [fallback receiver](/notifications/fallback-receivers), the events
+addressed to no one.
+
+OpenController does not sign in to the endpoint. It **signs each delivery** with a signing secret you choose, following
+[Standard Webhooks](https://www.standardwebhooks.com), so the endpoint can check that a delivery came from
+OpenController and was not changed. The secret is optional, but without it the endpoint cannot tell a delivery from
+anyone else's request.
+
+## Before you start
+
+- A developer to build the endpoint. It takes a JSON `POST` and answers `200`, `201`, `202` or `204` within 30 seconds
+  (the default wait).
+- A public address for the endpoint. For an address inside your network, ask whoever runs your OpenController to
+  allow that network.
+- A signing secret: `whsec_` and base64, for example from `printf 'whsec_%s' "$(openssl rand -base64 32)"`. Any other
+  string works too.
+- In OpenController, the **Admin** role.
+
+## Build the endpoint
+
+Serve a `POST` route that reads the JSON body. Keep the signing secret in the endpoint's configuration, and check every
+delivery's signature before you act on it. Answer at once, and do the work after.
+
+## Connect it
+
+<Tabs>
+  <Tab title="Console">
+    <Steps>
+      <Step title="Open the form">
+        Go to **Integrations** > **Connect**, and under **Channels**, select **Webhook**. Or, on the **Notifications** tab, select **Add** beside **Webhook**.
+      </Step>
+      <Step title="Fill in Connect Webhook">
+        {/* SCREENSHOT: notif-webhook-form | crop | Integrations > Connect > Webhook: the Connect Webhook dialog, Name SOAR intake, URL https://hooks.example.com/opencontroller, Signing secret filled in (shown as dots). Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-webhook-form.png" alt="The Connect Webhook dialog with a name, the endpoint's URL and a signing secret filled in." />
+
+        - **Name**: how people will recognize it, up to 80 characters.
+        - **URL**: the endpoint, for example `https://hooks.example.com/opencontroller`.
+        - **Signing secret** (optional): the same secret the endpoint has.
+
+        Select **Save channel**. The connection is on as soon as it is saved.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="API">
+    `$OC` is your console's address, for example `https://console.example.com`. `$OC_API_KEY` is the key of a
+    [service account](/administer/service-accounts) with the **Admin** role.
+
+    ```bash
+    curl -X POST "$OC/v1/notifications/connections" \
+      -H "Authorization: Bearer $OC_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "webhook",
+        "name": "SOAR intake",
+        "enabled": true,
+        "settings": { "url": "https://hooks.example.com/opencontroller", "signing_secret": "<signing secret>" }
+      }'
+    ```
+
+    The secret is never returned. To change the connection, send `PUT /v1/notifications/connections/{id}` with the
+    whole connection: leave `signing_secret` out to keep it, or send it empty to stop signing. To remove it, send
+    `DELETE /v1/notifications/connections/{id}`.
+  </Tab>
+</Tabs>
+
+## What is sent
+
+One `POST` per event, with `Content-Type: application/json`:
+
+```json
+{
+  "event": { "id": "<event id>", "type": "<event type>", "kind": "<sender>", "timestamp": "2026-12-08T10:00:00Z",
+             "severity": "high" },
+  "subject": "<subject>",
+  "text": "<text>",
+  "data": { "<name>": "<value>" },
+  "actions": [{ "label": "Open in opencontroller", "url": "https://console.example.com/…", "style": "primary" }]
+}
+```
+
+`kind` is the sender: `rekori`, `evals` or `platform`. `subject` and `text` are the event's message as plain text, and
+`data` is the event's data. `actions` is the event's [buttons](/notifications/templates#buttons), each with its `label`, `url` and `style` (`primary`,
+`default` or `danger`), and is left out when it has none. The body has a few more fields. Ignore the ones you don't use.
+
+### Check the signature
+
+With a signing secret, each request carries three headers:
+
+| Header | Value |
+|---|---|
+| `webhook-id` | `msg_` and an id. It stays the same on every retry of one delivery. |
+| `webhook-timestamp` | When this attempt was sent, in Unix seconds. |
+| `webhook-signature` | `v1,` and the base64 HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>`. |
+
+1. Take the key: for a `whsec_` secret, the part after `whsec_`, base64-decoded. For any other secret, the secret.
+2. Compute the HMAC over the raw body, before you parse it, and compare it with the value after `v1,`.
+3. Reject an old timestamp. Use `webhook-id` to drop a delivery you already took.
+
+Standard Webhooks publishes libraries that do this. In Python:
+
+```python
+import base64, hashlib, hmac, time
+
+def verified(secret: str, headers, body: bytes) -> bool:
+    msg_id, ts = headers["webhook-id"], headers["webhook-timestamp"]
+    if abs(time.time() - int(ts)) > 300:
+        return False
+    key = base64.b64decode(secret.removeprefix("whsec_")) if secret.startswith("whsec_") else secret.encode()
+    mac = hmac.new(key, f"{msg_id}.{ts}.".encode() + body, hashlib.sha256).digest()
+    expected = "v1," + base64.b64encode(mac).decode()
+    return any(hmac.compare_digest(s, expected) for s in headers["webhook-signature"].split())
+```
+
+## Send a test
+
+On the connection's side card in **Integrations**, select **Send a test**. It sends one delivery, signed like any
+other, with the type `notifications.test` and the subject *Test from opencontroller*. **Last test** then shows
+**Delivered** (a success code), the endpoint's own **client error** or **server error** with its status, or
+**server error (502)** when the endpoint was not reached or answered with a redirect.
+
+## Delivery and retries
+
+A 5xx, a 429, a redirect, or no answer in time is tried again, as the
+[delivery settings](/notifications/delivery-settings) say. A 4xx, or a 2xx that is not a success code, is not. What
+fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+**Retry dead letters** on the side card. It sends them again with the same `webhook-id`, so the endpoint can drop copies it already
+took. See [Delivery log](/notifications/delivery-log).
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| *must be an https or http URL* under **URL** | Not a full URL | Give the full URL, with `https://`. |
+| Test: **server error (502)** | The endpoint is unreachable, inside your network, or redirects | Give the final URL. For a private address, ask whoever runs your OpenController. |
+| Test: **client error (401)** or **(403)** | The endpoint rejected the signature | Give both sides the same secret. Compute the HMAC over the raw body. |
+| Deliveries dead with **unexpected status** | A 2xx that is not a success code | Answer `200`, `201`, `202` or `204`, or add the code to **Success codes**. |
+| Deliveries retried until they expire | The endpoint takes longer than **Wait for a receiver** | Answer first, then do the work. |
+| *… is off; turn it on to test it* | The connection is off | Turn it on with the switch on its side card. |
+
+## Secrets and data
+
+- The **Signing secret** is kept in your organization's secrets manager, and never shown again or logged. It is never
+  sent: only signatures made with it are.
+- The endpoint receives each event's subject, text and all of its data. Send only to an endpoint whose owner may see
+  that. An `http://` URL sends deliveries unencrypted: use `https://`.
+
+## Remove the connection
+
+On its side card, select **Remove**, then **Remove** again to confirm. This cannot be undone: its settings are
+deleted, and deliveries still on their way are not sent. Retire the secret at the endpoint too.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Read the delivery log" icon="list" href="/notifications/delivery-log">
+    See each delivery, its attempts, and the endpoint's answers.
+  </Card>
+  <Card title="Tune delivery settings" icon="sliders-horizontal" href="/notifications/delivery-settings">
+    Change retries, the wait for a receiver, and the success codes.
+  </Card>
+</CardGroup>

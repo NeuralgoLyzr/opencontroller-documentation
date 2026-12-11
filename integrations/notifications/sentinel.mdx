@@ -1,0 +1,183 @@
+---
+title: "Microsoft Sentinel"
+description: "Write OpenController notifications to a Log Analytics workspace that Microsoft Sentinel reads, through a data collection rule."
+icon: "shield"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A Microsoft Sentinel connection writes notifications to a table in a **Log Analytics workspace**, through Azure
+Monitor's **Logs Ingestion API** and a **data collection rule**. Sentinel reads them from the workspace. It is a
+**SIEM**: it receives every event, narrowed by its SIEM filter, not only the events addressed to it.
+
+OpenController signs in as an **Entra app registration**, with its client ID and a client secret. The app needs only
+**Monitoring Metrics Publisher** on the rule: no Microsoft Graph permission, and no role on the workspace. It is this
+connection's own app, not the one the [Microsoft integration](/integrations/microsoft) uses.
+
+## Before you start
+
+- A Log Analytics workspace with Microsoft Sentinel, in Azure's public cloud.
+- In Azure: Contributor on the resource group, to make a custom table, a data collection endpoint and rule. Someone who
+  can register an app in Entra ID, and Owner or User Access Administrator on the rule, to give the app its role.
+- In OpenController, the **Admin** role.
+
+## Set up Azure
+
+<Steps>
+  <Step title="Make a data collection endpoint">
+    In Azure Monitor, go to **Data Collection Endpoints** > **Create**, in the workspace's region. Note its **Logs
+    Ingestion** URL, `https://<endpoint>.<region>.ingest.monitor.azure.com`.
+  </Step>
+  <Step title="Make the table and its rule">
+    In the workspace, go to **Tables** > **Create** > **New custom log (DCR-based)**. Name the table
+    `OpenControllerNotifications` (Azure adds `_CL`), create a new data collection rule, and pick the endpoint. For the
+    schema, upload this sample, and keep the transformation as `source`:
+
+    ```json
+    [{ "TimeGenerated": "2026-12-08T10:00:00Z", "EventId": "e1", "EventType": "t", "EventKind": "k",
+       "EventGroup": "g", "Severity": "info", "Subject": "s", "Text": "t", "Data": { "k": "v" },
+       "Actions": [{ "label": "l", "url": "u", "style": "primary" }] }]
+    ```
+
+    `TimeGenerated` must be a datetime, `Data` and `Actions` dynamic, and the rest strings. Then open the rule's **JSON View**, and
+    note `immutableId` (`dcr-…`) and the stream's name under `streamDeclarations`:
+    `Custom-OpenControllerNotifications_CL` for the table above.
+  </Step>
+  <Step title="Register the app">
+    In Entra ID, go to **App registrations** > **New registration**: single tenant, no redirect URI. Note its
+    **Application (client) ID** and the **Directory (tenant) ID**. In **Certificates & secrets** > **New client
+    secret**, copy the secret's **Value**, not its ID.
+  </Step>
+  <Step title="Give the app its role">
+    On the data collection rule, go to **Access control (IAM)** > **Add role assignment** > **Monitoring Metrics
+    Publisher**, and assign it to the app. It may take some minutes to apply.
+  </Step>
+</Steps>
+
+## Connect it
+
+<Tabs>
+  <Tab title="Console">
+    <Steps>
+      <Step title="Open the form">
+        Go to **Integrations** > **Connect**, and under **SIEMs**, select **Microsoft Sentinel**. If a Microsoft tenant
+        is connected, its connections and **Add** are on that tenant's row (**Microsoft Sentinel:**). Otherwise they
+        are under **Notifications only**.
+      </Step>
+      <Step title="Fill in Connect Microsoft Sentinel">
+        {/* SCREENSHOT: notif-sentinel-form | crop | Integrations > Connect > Microsoft Sentinel: the Connect Microsoft Sentinel dialog, Name Microsoft Sentinel production, placeholder tenant and client IDs (all zeros and all ones), Client secret (shown as dots), Ingestion endpoint, Data collection rule ID dcr-…, Stream left empty, Severity high and above, all Sources ticked. Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-sentinel-form.png" alt="The Connect Microsoft Sentinel dialog with the app, endpoint, rule ID and the severity and sources filter." />
+
+        - **Name**: how people will recognize it, up to 80 characters.
+        - **Tenant ID**, **Client ID** and **Client secret**: the app's, from step 3 above.
+        - **Ingestion endpoint**: the endpoint's Logs Ingestion URL.
+        - **Data collection rule ID**: the rule's `immutableId`, `dcr-…`.
+        - **Stream**: left empty, `Custom-OpenControllerNotifications_CL`.
+        - **Severity**: **Every severity**, or a severity and above, such as **high and above**.
+        - **Sources**: **rekori**, **evals**, **platform**. At least one stays ticked.
+
+        Select **Save SIEM**. The connection is on as soon as it is saved.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="API">
+    `$OC` is your console's address, for example `https://console.example.com`. `$OC_API_KEY` is the key of a
+    [service account](/administer/service-accounts) with the **Admin** role.
+
+    ```bash
+    curl -X POST "$OC/v1/notifications/connections" \
+      -H "Authorization: Bearer $OC_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "sentinel",
+        "name": "Microsoft Sentinel production",
+        "enabled": true,
+        "settings": {
+          "tenant_id": "00000000-0000-0000-0000-000000000000", "client_id": "11111111-1111-1111-1111-111111111111",
+          "client_secret": "<client secret value>", "endpoint": "https://<endpoint>.<region>.ingest.monitor.azure.com",
+          "dcr_immutable_id": "dcr-<immutable id>", "stream": "Custom-OpenControllerNotifications_CL"
+        },
+        "min_severity": "high"
+      }'
+    ```
+
+    `min_severity` is `critical`, `high`, `medium`, `low` or `info`. Left out, every severity is sent. `skip_sources`
+    takes up to two of `rekori`, `evals` and `platform`. The secret is never returned. To change the connection, send
+    `PUT /v1/notifications/connections/{id}` with the whole connection, and leave `client_secret` out to keep it,
+    unless the tenant or endpoint changes. To remove it, send `DELETE /v1/notifications/connections/{id}`.
+  </Tab>
+</Tabs>
+
+## What is sent
+
+**Which events.** Every event at or above the connection's **Severity**, from the ticked **Sources**. An event with no
+severity counts as info. An event addressed to the connection reaches it whatever its filter. While the connection is
+off, nothing is sent to it.
+
+**What arrives.** One row per event in `OpenControllerNotifications_CL`:
+
+| Column | What it holds |
+|---|---|
+| `TimeGenerated` | When the event happened |
+| `EventId` | The event's id |
+| `EventType` | What happened; `notifications.test` for a test |
+| `EventKind` | The sender: rekori, evals or platform |
+| `EventGroup` | The event's group, if it has one |
+| `Severity` | critical, high, medium, low or info |
+| `Subject`, `Text` | The event's message, as plain text |
+| `Data` | The event's data |
+| `Actions` | The event's [buttons](/notifications/templates#buttons), if it has any: each one's `label`, `url` and `style` |
+
+A table made before `Actions` was in the sample has no such column, and Azure drops it. Add `Actions` as a dynamic
+column to the table and to the rule's stream to keep the buttons.
+
+## Send a test
+
+On the connection's side card in **Integrations**, select **Send a test**. It sends one row with `EventType`
+`notifications.test`. The row can take some minutes to appear in the table. **Last test** then shows **Delivered**
+(Azure Monitor took the row), **client error (422)** (Entra ID refused the tenant ID, client ID or secret, or the
+secret expired), another **client error** (Azure Monitor refused the row), or **server error (502)** (Entra ID or the
+endpoint was not reached).
+
+## Delivery and retries
+
+A 5xx, a 429, or no answer in time is tried again, as the [delivery settings](/notifications/delivery-settings) say.
+Refused credentials, and any 4xx from the endpoint, are not.
+What fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+**Retry dead letters** on the side card. See [Delivery log](/notifications/delivery-log).
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| *must be an https URL* under **Ingestion endpoint** | Not an `https` URL | Copy the Logs Ingestion URL whole. |
+| *is required again when settings.tenant_id changes* (or *settings.endpoint*) under **Client secret** | The tenant or endpoint changed, and the secret was left empty | Type the secret again. |
+| Test: **client error (422)** | A wrong tenant ID, client ID or secret, or an expired secret | Check the three. Make a new secret, and **Edit** the connection. |
+| Test: **client error (403)** | The app has no Monitoring Metrics Publisher on this rule yet | Assign the role on the rule. Wait, and test again. |
+| Test: **client error (404)** or **(400)** | The rule ID or stream does not match the rule | Copy `immutableId` and the stream's name from the rule's **JSON View**. |
+| **Delivered**, but the table or a column is empty | Ingestion takes minutes, or the rule's columns differ from the sample | Wait. Check the stream's columns, and that its data flow names the table. |
+
+## Secrets and data
+
+The **Client secret** is kept in your organization's secrets manager, and never shown again or logged. Type it again
+when **Tenant ID** or **Ingestion endpoint** changes, so no one can send it somewhere of their own. Sentinel receives
+every event the filter lets through, with its subject, text and all of its data.
+
+## Remove the connection
+
+On its side card, select **Remove**, then **Remove** again to confirm. This cannot be undone: its settings are
+deleted, and events still on their way are not sent. In Azure, delete the app's client secret (or the app) and its role
+assignment on the rule. The table and the rows already written stay in the workspace.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Read the delivery log" icon="list" href="/notifications/delivery-log">
+    See each event sent to Sentinel, and each attempt.
+  </Card>
+  <Card title="Also send to syslog" icon="scroll-text" href="/integrations/notifications/syslog">
+    Send the same events to QRadar, ArcSight or another syslog server.
+  </Card>
+</CardGroup>

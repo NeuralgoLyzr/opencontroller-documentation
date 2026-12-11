@@ -1,0 +1,91 @@
+---
+title: "Delivery log"
+description: "See every event the notifications service received and how each delivery went, retry what failed, and send unrouted events to your SIEMs."
+icon: "scroll-text"
+---
+
+<Badge>Viewer</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+The delivery log lists every event the notifications service received, newest first, and how each delivery went. A **delivery** is one copy of an event, for one channel, email address or SIEM. Use it to check an alert arrived, and to find and fix what did not.
+
+Go to **Settings** > **Notifications** > **Delivery log**. The tabs **All**, **Needs attention**, **Dead letters** and **Unrouted** narrow the list to that state, as **State** does. The counts on the **Overview** tab of **Channels**, such as **Dead letters** or **Unrouted**, open the log on that state. A connection's side card opens it on that connection with **Open in Delivery log →**.
+
+{/* SCREENSHOT: notif-delivery-log | crop | Settings > Notifications > Delivery log on the All tab, with the tabs All, Needs attention, Dead letters and Unrouted above All states and All destinations: five events with severity, title, sender line and state chips (Delivered · 2; Delivered · 3, the notice of dead letters on alerts webhook; 1 of 2 delivered with "alerts webhook dead letter"; 1 of 2 delivered with "alerts webhook retrying"; Unrouted), and Retry 1 dead letter and Send 1 unrouted to SIEMs at the top. */}
+<Frame caption="Settings > Notifications > Delivery log">
+  <img src="/images/notifications/notif-delivery-log.png" alt="The delivery log with each event's severity, title and state, and the retry and send buttons above it." />
+</Frame>
+
+## Find an event
+
+- **State** narrows the list. See the states below.
+- **Destination** shows one connection's events.
+- **Search** finds an event by its title or key.
+
+Each row shows when the event came, its severity and title, the sender, and its state. A row that did not fully go names the deliveries that need a look, for example `alerts webhook dead letter`.
+
+## The states
+
+| State | What it means |
+|---|---|
+| **Delivered** | Every delivery arrived. |
+| **Sending** | A delivery is on its way. |
+| **Retrying** | A delivery failed and is tried again later. |
+| **Held (paused)** | A destination is paused, and holds its deliveries. See [Pausing](/notifications/delivery-settings#pausing). |
+| **Dead letters** | A delivery ran out of retries. |
+| **Expired (deadline passed)** | A delivery was not sent before the event's deadline. It is a dead letter too. |
+| **Unrouted** | Nothing took the event: it named no receiver, and no SIEM's filter took it. |
+| **Needs attention** | Every event that did not fully go. |
+
+An event whose deliveries all failed is **Undeliverable**. A delivery to a connection that is off is **Skipped**, and not counted.
+
+## Retry dead letters
+
+Fix the destination first, for example a wrong URL or an expired token. Then:
+
+- On an event's page, select **Retry now** beside one delivery.
+- In the log, select **Retry all dead letters**, or **Retry** *n* **dead letters** when the list shows them all. With a **Destination** chosen, it retries only that connection's.
+- On a connection's side card, select **Retry dead letters**.
+
+Expired ones go too, past their deadline. A retry gets a fresh round of attempts. Retried deliveries keep their delivery ids, so the receiver can drop copies it already took.
+
+## Send unrouted events to SIEMs
+
+An unrouted event is kept like any other, so it can still reach a SIEM. After you connect a SIEM or widen a filter, select **Send** *n* **unrouted to SIEMs** in the log, or **Send to SIEMs** on the event's page. Each event goes to every SIEM that is on and whose filter takes it now.
+
+If no SIEM takes them, a message says so. Connect one, or widen a filter, in **Integrations**. See [Connect a channel or a SIEM](/notifications/connect#narrow-what-a-siem-is-sent).
+
+## An event's own page
+
+Select an event to open its page.
+
+{/* SCREENSHOT: notif-event | crop | An event's page, "Policy violation: block-pii-in-prompts on hr-faq-bot": Status Partly delivered, Deliveries 1 of 2 delivered, Received, Deadline, Template Policy violation · rev 3; the Deliveries list with Security on-call Delivered and alerts webhook as a Dead letter with its attempts and Retry now; Details on the right. */}
+<Frame caption="An event's page">
+  <img src="/images/notifications/notif-event.png" alt="An event's page with its status, each delivery and its attempts, and the event's details." />
+</Frame>
+
+- At the top: its **Status**, how many **Deliveries** were delivered, when it was **Received**, its **Deadline**, and the **Template** revision it was accepted with, or **Inline**.
+- **Deliveries**: each destination, its state, what it was sent, and every attempt with its answer and time. A delivery still retrying shows its **Next try**.
+- **Payload**: the event as received.
+- **Details**: the **Event ID**, **Type**, **Sender**, **Severity**, **Timestamp** and **Thread**. An event sent again with the same ID is not delivered twice.
+
+What is not delivered by the deadline becomes a dead letter, marked expired.
+
+The log keeps events for as long as **Keep the log** says. See [Delivery settings](/notifications/delivery-settings).
+
+## Who can use it
+
+- **Viewer** and **Operator** read the log and every event's page.
+- **Admin** and **Owner** also retry deliveries and send unrouted events to SIEMs.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Delivery settings" icon="sliders-horizontal" href="/notifications/delivery-settings">
+    Change how often and how long deliveries are retried.
+  </Card>
+  <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
+    Fix a connection, or add a SIEM.
+  </Card>
+</CardGroup>

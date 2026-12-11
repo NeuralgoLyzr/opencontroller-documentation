@@ -1,0 +1,160 @@
+---
+title: "Email (SMTP)"
+description: "Send OpenController notifications as email through an SMTP server: Amazon SES, SendGrid, Microsoft 365 or your own relay."
+icon: "mail"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+An email connection sends notifications through an SMTP server. It is a **channel**: each event addressed to it lists
+the email addresses to send to, and each address gets its own copy. As a
+[fallback receiver](/notifications/fallback-receivers), it sends to the addresses you give there.
+
+OpenController signs in to the server with a **username and password**, over STARTTLS or TLS. A relay inside your
+network may take mail without a sign-in. Each connection is one server and one sender address.
+
+<Info>
+**The default connection.** If your OpenController already sent its own email through an SMTP server, that server
+appears once as an email connection named **SMTP server**, with the server's sender and its name. It sends to
+OpenController's recipients list. While no fallback receivers are set, it is the fallback. Edit it like any other
+connection.
+</Info>
+
+## Before you start
+
+- The server's host and port, and its security: STARTTLS (usually port 587), TLS (usually 465), or none.
+- A server at a public address. For a relay inside your network, ask whoever runs your OpenController to allow that
+  network.
+- A sender address the server lets you send from: for Amazon SES, a verified identity; for Microsoft 365, the mailbox
+  that signs in or one it may send as.
+- A username and password from whoever runs the mail service, unless the server takes mail without them.
+- In OpenController, the **Admin** role.
+
+## Find your server's settings
+
+| Service | Host | Port and security | Sign in with |
+|---|---|---|---|
+| Amazon SES | `email-smtp.<region>.amazonaws.com` | 587, STARTTLS | SMTP credentials made in SES, not an AWS access key |
+| SendGrid | `smtp.sendgrid.net` | 587, STARTTLS | Username `apikey`, and a SendGrid API key that may send mail as the password |
+| Microsoft 365 | `smtp.office365.com` | 587, STARTTLS | A mailbox's username and password, with SMTP AUTH allowed for it |
+| Your own relay | Its name or address | As it is set up | Its account, or none if it relays for OpenController |
+
+The server must accept a username and password (SMTP AUTH). OpenController signs in no other way.
+
+## Connect it
+
+<Tabs>
+  <Tab title="Console">
+    <Steps>
+      <Step title="Open the form">
+        Go to **Integrations** > **Connect**, and under **Channels**, select **Email (SMTP)**. Or, on the **Notifications** tab, select **Add** beside **Email (SMTP)**.
+      </Step>
+      <Step title="Fill in Connect Email (SMTP)">
+        {/* SCREENSHOT: notif-email-form | crop | Integrations > Connect > Email (SMTP): the Connect Email (SMTP) dialog, Name SES alerts, Host email-smtp.us-east-1.amazonaws.com, Port 587, Security STARTTLS, Sender OpenController <alerts@example.com>, Username and Password filled in (password shown as dots). Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-email-form.png" alt="The Connect Email (SMTP) dialog with host, port, security, a named sender and sign-in filled in." />
+
+        - **Name**: how people will recognize it, up to 80 characters.
+        - **Host**: the server's name alone, for example `email-smtp.us-east-1.amazonaws.com`.
+        - **Port**: 587 if left empty.
+        - **Security**: **STARTTLS** (the default), **TLS**, or **None (inside your network only)**.
+        - **Sender**: the one address the email comes from, alone or after the name mail shows, for example
+          `alerts@example.com` or `Ops Team <alerts@example.com>`.
+        - **Username** and **Password** (optional): both, or neither. No password with **None**.
+
+        Select **Save channel**. The connection is on as soon as it is saved.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="API">
+    `$OC` is your console's address, for example `https://console.example.com`. `$OC_API_KEY` is the key of a
+    [service account](/administer/service-accounts) with the **Admin** role.
+
+    ```bash
+    curl -X POST "$OC/v1/notifications/connections" \
+      -H "Authorization: Bearer $OC_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "email",
+        "name": "SES alerts",
+        "enabled": true,
+        "settings": {
+          "host": "email-smtp.us-east-1.amazonaws.com", "port": "587", "security": "starttls",
+          "from": "alerts@example.com", "username": "<SMTP username>", "password": "<SMTP password>"
+        }
+      }'
+    ```
+
+    Every setting is a string, the port too. `security` is `starttls`, `tls` or `none`. The password is never
+    returned. To change the connection, send `PUT /v1/notifications/connections/{id}` with the whole connection, and
+    leave `password` out to keep it, unless the host or port changes. To remove it, send
+    `DELETE /v1/notifications/connections/{id}`.
+  </Tab>
+</Tabs>
+
+## What is sent
+
+One email per address, from **Sender**. The subject is the event's subject, and the body is the event's text, with an
+HTML version when the event or its [template](/notifications/templates) has one. Values from the event are escaped, so
+they cannot add tags to the HTML. While the connection is off, nothing is sent to it.
+
+An event's [buttons](/notifications/templates#buttons) show as a row of buttons in the HTML, and as a `Label: link` line each in the text.
+
+## Send a test
+
+On the connection's side card in **Integrations**, select **Send a test**. Enter one address under **Send it to**, and
+select **Send**. An email, *Test from opencontroller*, arrives. The card then shows **Last test**:
+
+- **Delivered**: the server took the email. If it is not in the inbox, check spam. Whether it lands depends on your
+  mail service's sender checks (SPF, DKIM, DMARC) for the **Sender** address.
+- **client error (422)**: the server refused an address, the recipient's or the sender's.
+- **rate limited (429)**: the server is busy, or asked to slow down.
+- **server error (502)**: the server was not reached, refused the sign-in, or refused the message.
+
+## Delivery and retries
+
+A server that cannot be reached, or fails, is tried again, as the [delivery settings](/notifications/delivery-settings)
+say. A busy server is waited out. A refused address is not tried again. The delivery log shows one delivery per
+address.
+What fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+**Retry dead letters** on the side card. See [Delivery log](/notifications/delivery-log).
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| *must be a server's name or address, with no scheme or port* under **Host** | A URL, or `host:port` | Give the name alone, and the port in **Port**. |
+| *must be one email address* under **Sender** | More than one address, or a name with a comma not in quotes | Give one address, alone or after a name, for example `"Ops, EMEA" <alerts@example.com>`. |
+| *needs settings.username* under **Password**, or the other way round | One without the other | Give both, or neither. |
+| *cannot be set with settings.security none* under **Password** | A password over an unencrypted connection | Choose **STARTTLS** or **TLS**, or sign in with none. |
+| *is required again when settings.host changes* (or *settings.port*) under **Password** | The host or port changed, and the password was left empty | Type the password again. |
+| Test: **server error (502)** | Wrong host or port, the wrong security for the port (STARTTLS on 465, TLS on 587), a refused sign-in, or a server inside your network | Check the three against the mail service, then the credentials. For a private address, ask whoever runs your OpenController. |
+| Test: **client error (422)** | The server refused an address | Check the test address, and that **Sender** may send through this server. |
+| Test: **Delivered**, but no email | The mail service took it and did not deliver it | Check spam, and the mail service's own log. |
+
+## Secrets and data
+
+- The **Password** is kept in your organization's secrets manager, and never shown again or logged. Type it again when
+  **Host** or **Port** changes, so no one can send it to a server of their own.
+- STARTTLS and TLS check the server's certificate against **Host**. **None** sends email unencrypted: use it only for a
+  relay inside your network, and only one whoever runs your OpenController has allowed. As with the other kinds,
+  OpenController reaches a server at a private address only on a network they allow.
+
+## Remove the connection
+
+On its side card, select **Remove**, then **Remove** again to confirm. This cannot be undone: its settings are
+deleted, and emails still on their way are not sent. Removing **SMTP server**, the default connection, sends
+OpenController's own email straight through its SMTP server again, and the connection is not made again. Revoke the
+SMTP credentials at the mail service too.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Choose fallback receivers" icon="life-buoy" href="/notifications/fallback-receivers">
+    Send events addressed to no one to this server, and choose the addresses.
+  </Card>
+  <Card title="Edit the templates" icon="file-text" href="/notifications/templates">
+    Change each email's subject and body.
+  </Card>
+</CardGroup>

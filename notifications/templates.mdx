@@ -1,0 +1,185 @@
+---
+title: "Templates"
+description: "Write the message an event sends once, for email, Slack and plain text, check and preview it, or start from a built-in."
+sidebarTitle: "Templates"
+icon: "file-text"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A **template** is the message sent for an event, one per kind of alert. You write it once, and the notifications service converts it for each channel: an email, a Slack message, and plain text for webhooks and SIEMs.
+
+An event names the template to use by its ID, chosen by whoever sends it. Events can also send their own subject and text, with no template.
+
+## Find a template
+
+Go to **Settings** > **Notifications** > **Templates**. The list shows each template's **Name**, **Channels**, required **Variables** and when it was **Updated**. The tabs **All**, **Email**, **Slack** and **Text** show only the templates sent to that channel. A template for several channels shows under each.
+
+{/* SCREENSHOT: notif-templates | crop | Settings > Notifications > Templates on the All tab: the six built-ins, each with its Built-in badge, then Eval regression (Slack, text; 4 required) and Policy violation (email, Slack; 2 required); New template at the top right. */}
+<Frame caption="Settings > Notifications > Templates">
+  <img src="/images/notifications/notif-templates.png" alt="The Templates list with the built-in templates first, then your own, each with its channels, required variables and when it was updated." />
+</Frame>
+
+Open one to read its **ID**, **Channels**, the format it is **Written in**, its **Required variables** and its **Revision**. Policies send the **ID** as `template_id`. It never changes.
+
+## Built-in templates
+
+The notifications service comes with six templates of its own, marked **Built-in**. They share one design and are sent to email, Slack and plain text. In Slack, a built-in has a bar in the severity's colour beside the message.
+
+| ID | Name | For |
+|---|---|---|
+| `tpl_alert` | Alert | One event: a severity header, a title, details and facts, and the event's buttons. OpenController's own events use it. |
+| `tpl_change_summary` | Change summary | Several things changed at once: counts per kind of change, then each item with its severity and change. |
+| `tpl_due_date` | Due date | Items past or near a date, such as overdue findings or exceptions about to end, with what happens next. |
+| `tpl_digest` | Digest | What is open over a period, the worst first: a daily or weekly roll-up. |
+| `tpl_approval_request` | Approval request | Someone asks for approval: who asks, what for, the items, and buttons to approve or decline. Governance notices that wait for a decision use it. |
+| `tpl_stopped` | Stopped | A run was halted for safety: why it stopped, what was held, and what to do next. |
+
+Every built-in shows the event's severity as a badge: **Critical**, **High**, **Medium**, **Low** or **Info**. An event that resolves an earlier one shows **Resolved**, in green. One whose request was declined shows **Declined**, in grey.
+
+A built-in can't be changed or deleted. Its page says **Built into the notifications service: it can't be changed or deleted.** You can read it, preview it, and start a template of your own from it.
+
+## Make a template
+
+<Steps>
+  <Step title="Start a new template">
+    Select **New template**.
+  </Step>
+  <Step title="Pick the channels">
+    Choose which channels it will be sent to: **Email**, **Slack** or **Plain text**. What you choose sets what you write:
+    - **Email** alone: HTML, with a plain-text part made from it.
+    - **Plain text** alone: plain text.
+    - **Slack** alone: Markdown.
+    - Several channels: one Markdown message, converted for each.
+
+    SIEMs and channels you do not choose get the plain text.
+  </Step>
+  <Step title="Choose what to start from">
+    Under **Start from**, pick **Blank** to write the subject and message yourself, or a built-in to start from a copy of it. Then select **Continue**.
+
+    {/* SCREENSHOT: notif-start-from | crop | New template: Email and Slack chosen, "You'll write one Markdown message, converted for each channel.", and Start from with Blank and the six built-ins, Approval request picked. Crop from the channel tiles to the last starter. */}
+    <Frame caption="Pick the channels, and what to start from">
+      <img src="/images/notifications/notif-start-from.png" alt="The New template page with Email and Slack chosen and Approval request picked under Start from." />
+    </Frame>
+  </Step>
+  <Step title="Name it">
+    Give it a **Name**, for example `Policy violation`. Policies pick a template by this name, so it must be unique in the organization. Add a **Description** if you want.
+  </Step>
+  <Step title="Write the content">
+    Write the **Subject**: one line, shared by every channel. Then write the message. Read values from the event with `{{.data.name}}`, for example `[{{.event.severity | upper}}] {{.data.rule}} blocked on {{.data.agent}}`. The editor helps as you write. See [The editor](#the-editor).
+  </Step>
+  <Step title="Set the variables">
+    Under **Variables**, each `{{.data.name}}` the content reads is listed. Mark each **Required** or **Optional**, and give an **Example** for the preview. For a list, write the example as JSON, for example `[{"title": "PII sent to an external model", "severity": "high"}]`. An example can be up to 4,000 bytes.
+  </Step>
+  <Step title="Create it">
+    Select **Create template**. The save dialog opens. See [Save](#save).
+  </Step>
+</Steps>
+
+### The editor
+
+The subject and each message are written in an editor that knows the template language.
+
+- **Colours**: actions inside `{{ }}` are coloured apart from the text around them.
+- **Suggestions**: inside `{{ }}`, the editor suggests what can come next: `.data` and its variables, `.event`, `.receiver`, `.actions` and `.now`, the fields of a list's items inside `{{range}}`, and functions after a `|`. Press **Ctrl** + **Space** to show them.
+- **Problems**: the bar above the message shows **No problems**, or how many errors and suggestions there are. Each is marked where it is, with a message below the editor. Many come with a fix you can apply in one click.
+- **Format**: lays out HTML with even indents, and keeps every action as written. In Markdown, Slack and plain text it only removes trailing spaces and extra blank lines, because there the lines are what is sent.
+
+{/* SCREENSHOT: notif-template-edit | crop | Editing Policy violation (Email and Slack): the Content box on the Email tab, the Subject, and the Shared message in Markdown with "Agent: {{ .data." typed on its last line, the suggestions agent (required), detail (optional) and rule (required) open, and the error "This {{ is never closed with }}." below. */}
+<Frame caption="Writing a template, with suggestions open">
+  <img src="/images/notifications/notif-template-edit.png" alt="The template editor with the subject and shared message, a list of suggested variables, and an error below the message." />
+</Frame>
+
+### Customize one channel
+
+With several channels, a tab shows each one. Select **Customize for** a channel, for example **Customize for Slack**, to write that channel a message of its own, in its own format. A dot on its tab marks it. **Use the shared message** goes back.
+
+### Preview
+
+Select **Preview** to see the message as each channel shows it, filled with the examples under **Variables**:
+
+- **Email**: the email as a mail app shows it, with its sender, receiver and subject. **Light** and **Dark** show it as a mail app in light or dark mode shows it. Dark is an approximation: each mail app repaints an email in its own way.
+- **Email text**: the email's plain-text part, made from its HTML. Mail apps that don't show HTML show this.
+- **Slack**: the Slack message.
+- **Plain text**: what webhooks and SIEMs get.
+
+Pick a **Severity** to see the message at that level. Under **Actions**, add or remove the buttons the sample event carries. See [Buttons](#buttons). If it says **This preview can't render.**, fix the content or the examples before you save.
+
+{/* SCREENSHOT: notif-template-preview | crop | The Preview dialog for the Digest built-in: Email, Light, Severity high, the actions Open findings and Snooze a day, and the email with its three items and two buttons. */}
+<img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-template-preview.png" alt="The Preview dialog showing the Digest email with its items and two buttons." />
+
+### Save
+
+Selecting **Create template** or **Save changes** opens a dialog that checks the template before it is saved:
+
+- **Format before saving**, on by default, lays out the content as **Format** does and says how many lines it changes. Only the layout changes: what is sent stays the same. A template started from a built-in is **Already formatted.**
+- **Must fix before saving** lists what the service would refuse, such as an action that does not parse or an email that breaks an [email rule](#email-rules). While anything is listed here, you can't save.
+- **Suggestions** are optional. Save as it is, or fix them first.
+
+Each problem has **Go to**, which takes you to where it is in the editor. **Keep editing** closes the dialog.
+
+{/* SCREENSHOT: notif-template-save | crop | The Save Policy violation dialog: Revision 1 → 2, Format before saving on (Re-indents Shared message, 9 → 7 lines), one suggestion with Go to, and Keep editing and Save revision 2. */}
+<img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-template-save.png" alt="The save dialog with Format before saving on, one suggestion, and the Save revision 2 button." />
+
+## Buttons
+
+An event can carry up to five **actions**: links its receivers can follow, each with a label. Each channel shows them in its own way:
+
+- **Email**: a row of buttons, with a `Label: link` line for each in the plain-text part.
+- **Slack**: a button for each, under the message.
+- **Webhooks and SIEMs**: the actions are sent with the event, beside its text.
+
+A template places them with `{{actions}}`, or reads each one's `label` and `url` from `.actions`. An email template that does neither gets the buttons after its content. The service only links: following a button does nothing in the service itself.
+
+## What the service checks
+
+- An event's data must hold every required variable, or the service refuses the event, and nothing is sent. An optional one is empty when missing.
+- Values from the event are escaped. They cannot mention or link anyone in Slack, or add tags to an email.
+- The content can also read `{{.receiver.name}}`, `{{.event.severity}}`, `{{.event.timestamp}}`, `{{.actions}}` and `{{.now}}`, and use `{{if}}`, `{{range}}` and `{{with}}`.
+- A template that does not parse is refused when you save it.
+
+### Email rules
+
+The email HTML you write is held to rules that make it look the same in Gmail, Outlook and Apple Mail, in light and dark mode. A save is refused for a rule broken at error severity, such as an image that is not on `https://`. The rest are suggestions.
+
+| Rule | What it asks |
+|---|---|
+| 1 | The document starts with `<!doctype html>`, has `<html lang>`, and the charset, viewport and `color-scheme` metas. |
+| 2 | Tables for layout, never flexbox, grid, float or position. Every table has `role="presentation"`, and cellpadding, cellspacing and border 0. |
+| 3 | A 100%-wide outer table carries the background and padding, because Gmail drops the styles on `<body>`. |
+| 4 | Every container with a `max-width` sits in an Outlook-only 600px table. Write it with `{{msoStart}}` and `{{msoEnd}}`. |
+| 5 | Inline styles only. No style sheets. |
+| 6 | The system font stack, and `-webkit-text-size-adjust:100%`. |
+| 7 | Dark mode: every container with a background sets its text colour, and every link sets its colour. |
+| 8 | A hidden preheader right after `<body>`. |
+| 9 | Buttons are a table cell with `bgcolor`, `background-color` and `border-radius`, with the padding on the link. |
+| 10 | No `localhost`, `http://` or placeholder links. Every image is on `https://`, sized, `display:block`, and has `alt`. |
+| 11 | Headings and paragraphs sit in cells, with their margin and line height set. The HTML stays well under 102 KB, where Gmail cuts an email off. |
+
+Rule 1, and the parts of rules 3, 6 and 8 about `<body>`, hold only for a whole document, one with `<html>`. A part of an email, such as a customized channel's message, is held to the rest. The built-ins keep every rule.
+
+## Change or delete a template
+
+Open the template and select **Edit**, then **Save changes**. Each save makes a new revision. An event keeps the revision it was accepted with, so later edits do not change what it sends.
+
+To delete it, select **Delete** and confirm. Policies that still use it will have their events refused. Events already accepted keep the copy they were accepted with. This cannot be undone.
+
+A built-in can't be changed or deleted.
+
+## Who can use it
+
+- **Viewer** and **Operator** read templates and their previews.
+- **Admin** and **Owner** also make, change and delete them.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">
+    See what each delivery was sent.
+  </Card>
+  <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
+    Add the channels your templates go to.
+  </Card>
+</CardGroup>

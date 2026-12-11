@@ -1,0 +1,137 @@
+---
+title: "Slack"
+description: "Post OpenController notifications to a Slack channel through a Slack app's incoming webhook."
+icon: "message-square"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+A Slack connection posts to one Slack channel through a Slack app's **incoming webhook**. It is a **channel**: it
+receives the events addressed to it. As a [fallback receiver](/notifications/fallback-receivers), it also receives
+the events addressed to no one. [Notifications](/notifications/overview) explains how events reach a connection.
+
+One connection posts to one channel. Make one connection for each channel.
+
+## Before you start
+
+- Someone who may create and install apps in your Slack workspace. If your workspace approves apps, a workspace admin
+  must approve this one.
+- The channel to post to.
+- In OpenController, the **Admin** role. **Viewer** and **Operator** can see connections, not change them.
+
+## Make the webhook in Slack
+
+<Steps>
+  <Step title="Create the app">
+    At [api.slack.com/apps](https://api.slack.com/apps), select **Create New App** > **From scratch**. Name it, for
+    example `opencontroller`, and pick the workspace.
+  </Step>
+  <Step title="Turn on incoming webhooks">
+    Open **Incoming Webhooks**, and turn **Activate Incoming Webhooks** on.
+  </Step>
+  <Step title="Add the webhook">
+    Select **Add New Webhook to Workspace**, pick the channel, and select **Allow**. Copy the **Webhook URL**,
+    `https://hooks.slack.com/services/…`.
+  </Step>
+</Steps>
+
+<Warning>The Webhook URL is the only credential. Anyone who has it can post to the channel. Treat it as a password.</Warning>
+
+## Connect it
+
+<Tabs>
+  <Tab title="Console">
+    <Steps>
+      <Step title="Open the form">
+        Go to **Integrations** > **Connect**, and under **Channels**, select **Slack**. Or, on the **Notifications** tab, select **Add** beside **Slack**.
+      </Step>
+      <Step title="Fill in Connect Slack">
+        {/* SCREENSHOT: notif-slack-form | crop | Integrations > Connect > Slack: the Connect Slack dialog, Name #security-alerts, Incoming webhook URL pasted (shown as dots). Crop to the dialog. */}
+        <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-slack-form.png" alt="The Connect Slack dialog with a name and an incoming webhook URL filled in." />
+
+        - **Name**: how people will recognize it, up to 80 characters, for example `#security-alerts`.
+        - **Incoming webhook URL**: the Webhook URL from Slack.
+
+        Select **Save channel**. The connection is on as soon as it is saved.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="API">
+    `$OC` is your console's address, for example `https://console.example.com`. `$OC_API_KEY` is the key of a
+    [service account](/administer/service-accounts) with the **Admin** role.
+
+    ```bash
+    curl -X POST "$OC/v1/notifications/connections" \
+      -H "Authorization: Bearer $OC_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "kind": "slack",
+        "name": "#security-alerts",
+        "enabled": true,
+        "settings": { "webhook_url": "<Webhook URL from Slack>" }
+      }'
+    ```
+
+    The URL is never returned. To change the connection, send `PUT /v1/notifications/connections/{id}` with the whole
+    connection, and leave `webhook_url` out to keep it. To remove it, send `DELETE /v1/notifications/connections/{id}`.
+  </Tab>
+</Tabs>
+
+## What is sent
+
+One Slack message per event, posted by the app in the webhook's channel. The first line is the event's subject, then
+its text, in Slack's formatting. [Templates](/notifications/templates) set the words. Values from the event are
+escaped, so they can never mention, ping or link anyone. While the connection is off, nothing is sent to it.
+
+An event's [buttons](/notifications/templates#buttons) show as a button each under the message. A message from a built-in template has a bar in the
+severity's colour beside it.
+
+## Send a test
+
+Open the connection's side card in **Integrations**, and select **Send a test**. A message, *Test from
+opencontroller*, appears in the channel. **Last test** then shows **Delivered** (Slack took it), **client error** with
+a 4xx status (Slack refused it, see below), **server error (502)** (Slack could not be reached), or
+**rate limited (429)** (Slack asked to slow down: try again shortly).
+
+## Delivery and retries
+
+Slack takes a burst of about 300 messages, then one a second. More are queued, not refused. If Slack fails or does not
+answer, the message is tried again, as the [delivery settings](/notifications/delivery-settings) say. If Slack refuses
+it, it is not tried again.
+What fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+**Retry dead letters** on the side card. See [Delivery log](/notifications/delivery-log).
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| *must be an https URL* under **Incoming webhook URL** | The URL is not `https`, or not whole | Paste the Webhook URL from Slack, whole. |
+| Test: **client error** (a 4xx) | The webhook was removed, its app uninstalled, or its channel archived | Make a new webhook in the app, then **Edit** the connection. |
+| Test: **server error (502)** | OpenController could not reach Slack | Ask whoever runs your OpenController to check that it can reach `hooks.slack.com`. |
+| *… is off; turn it on to test it* | The connection is off | Turn it on with the switch on its side card. |
+| *a test was sent to … in the last 2 seconds* | One test every 2 seconds at most | Wait, and send it again. |
+| Messages arrive late during a burst | The pace: one a second after the first 300 | Nothing to fix. Spread the events over more channels. |
+
+## Secrets and data
+
+The **Incoming webhook URL** is kept in your organization's secrets manager. It is never shown again, logged, or
+written to the audit log. Slack receives the rendered subject and text only. Nothing else of the event is posted.
+
+## Remove the connection
+
+On its side card, select **Remove**, then **Remove** again to confirm. This cannot be undone: its settings are
+deleted, and messages still on their way are not sent. To stop Slack taking messages too, remove the webhook under
+the app's **Incoming Webhooks**, or uninstall the app.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Choose fallback receivers" icon="life-buoy" href="/notifications/fallback-receivers">
+    Send events addressed to no one, and word of failing connections, to this channel.
+  </Card>
+  <Card title="Edit the templates" icon="file-text" href="/notifications/templates">
+    Change the words each event is posted with.
+  </Card>
+</CardGroup>

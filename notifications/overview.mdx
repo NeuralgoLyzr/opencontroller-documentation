@@ -1,0 +1,103 @@
+---
+title: "Notifications"
+description: "How OpenController tells people and systems when something needs them: who sends, the notifications service, and the channels and SIEMs it delivers to."
+sidebarTitle: "Overview"
+icon: "bell"
+---
+
+<Badge>Viewer</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+Notifications tell your people and your systems when something needs them: a call the LLM gateway blocked, an eval that got worse, a problem in OpenController itself. Each event goes to the people who should act on it, and every event can reach your SIEM.
+
+The **notifications service** does the delivering. It takes each event, writes a copy for every destination, and delivers it. A delivery that fails is tried again until it arrives or its deadline passes.
+
+{/* SCREENSHOT: notif-channels | full | Settings > Notifications > Channels on the Overview tab: the tabs Overview, Channels, SIEMs and Fallback, and the Overview card (Attached at https://notifications.example.com · delivering · last event 2 minutes ago, with the seven counts). */}
+<Frame caption="Settings > Notifications > Channels">
+  <img src="/images/notifications/notif-channels.png" alt="The Channels page on its Overview tab, with the service's state and its counts, and tabs for the channels, SIEMs and fallback receivers." />
+</Frame>
+
+## How an event travels
+
+An event names its sender, one of three:
+
+- **rekori**: the LLM gateway, for its policy blocks and alerts.
+- **evals**: the evals service.
+- **platform**: OpenController itself.
+
+Today only OpenController itself sends events. The LLM gateway and the evals service do not send yet.
+
+```mermaid
+flowchart LR
+  R["LLM gateway (rekori)<br/>policy blocks and alerts"] --> S
+  E["Evals (evals)"] --> S
+  P["OpenController (platform)"] --> S
+  S["Notifications service<br/>renders, delivers, retries"] -->|"the channels an event names"| C["Channels<br/>Slack, webhook, email"]
+  S -->|"every event, through each filter"| I["SIEMs<br/>Splunk, Sentinel, syslog"]
+  S -->|"events that name no one"| F["Fallback receivers"]
+```
+
+The service renders each copy in the destination's own format, with a [template](/notifications/templates) or the event's own text. It records every event and every attempt in the [delivery log](/notifications/delivery-log).
+
+## Channels and SIEMs
+
+The destinations are **connections**, made in **Integrations**. Each connection is one of two things:
+
+- A **channel** receives the events addressed to it.
+- A **SIEM** receives every event, narrowed by its **filter**: a lowest severity, and the senders it skips.
+
+| Kind | Role | Sends through |
+|---|---|---|
+| [Slack](/integrations/notifications/slack) | Channel | A Slack app's incoming webhook |
+| [Webhook](/integrations/notifications/webhook) | Channel | An endpoint of your own, sent signed JSON |
+| [Email (SMTP)](/integrations/notifications/email) | Channel | An SMTP server: Amazon SES, SendGrid, Microsoft 365, your own relay |
+| [Splunk](/integrations/notifications/splunk) | SIEM | Splunk's HTTP Event Collector |
+| [Microsoft Sentinel](/integrations/notifications/sentinel) | SIEM | A Log Analytics workspace, through a data collection rule |
+| [Syslog](/integrations/notifications/syslog) | SIEM | A syslog server (QRadar, ArcSight and others), over TLS |
+
+An event that names no one goes to the [fallback receivers](/notifications/fallback-receivers), and so does word of a connection failing.
+
+## What OpenController sends
+
+OpenController sends its own events with the [built-in templates](/notifications/templates#built-in-templates), and emails each one to the people it names. An event that names no one goes to OpenController's recipients list, each person from their own lowest severity. So does one whose people have no email address, for example a member who has left.
+
+### Governance notices
+
+Use cases send notices as they move through governance:
+
+- A notice that waits for a decision, such as a start, a step or a section waiting, and the approval and review reminders, uses **Approval request**. It names who asks, and has **Approve** and **Decline** buttons that open the use case.
+- Every other notice uses **Alert**, with an **Open in opencontroller** button.
+- A use case's notices share one thread. When a start is approved or declined, or a step signed, the people it waited for get the alert again, marked **Resolved**, or **Declined** in grey.
+- The person who approved, declined or signed is not emailed about it.
+- A reminder expires after 24 hours, when the next one is due.
+
+To send governance notices to Slack or a webhook too, go to **Settings** > **Governance** and pick the connections under **Also send governance notices to**. Email and SIEM connections are not offered there: email goes to the people a notice names, and SIEMs already get every event their filter lets through.
+
+## Attach the module
+
+Notifications works only once the notifications service is attached. Until then, **Integrations** offers no channels or SIEMs, and connections cannot be made, changed or removed.
+
+Go to **Settings** > **Modules** > **Notifications**, and enter the **Base URL** and **API key** that whoever runs your OpenController gives you. Select **Save**: OpenController checks it can reach the service and sign in. See [Modules](/administer/modules).
+
+## Who can use it
+
+- **Viewer** and **Operator** see connections, templates, the delivery log and **Channels**.
+- **Admin** and **Owner** also make, change, test and remove connections; make and change templates; retry and resume deliveries; and change the fallback receivers, the delivery settings and the module.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
+    Make the first connection, and send it a test.
+  </Card>
+  <Card title="Fallback receivers" icon="life-buoy" href="/notifications/fallback-receivers">
+    Choose who hears about events that name no one.
+  </Card>
+  <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">
+    See where each event went, and retry what failed.
+  </Card>
+  <Card title="Delivery settings" icon="sliders-horizontal" href="/notifications/delivery-settings">
+    Set retries, timeouts and pausing for every connection.
+  </Card>
+</CardGroup>

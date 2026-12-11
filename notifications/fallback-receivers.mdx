@@ -1,0 +1,64 @@
+---
+title: "Fallback receivers"
+description: "Choose where events that name no receiver go, and who hears when a connection fails."
+icon: "life-buoy"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+Most events name the channels they go to. The **fallback receivers** take the rest:
+
+- Events that name no receiver, at every severity.
+- Word of a connection failing, by its name: its dead letters, a pause, or it turning unhealthy.
+
+Word of a connection never goes to that connection. The first notice goes at once. More within the next 15 minutes are counted and sent as one.
+
+SIEMs are not fallback receivers. They get every event their filter takes, whatever the fallback receivers are.
+
+## The default
+
+Left unset, the fallback receiver is the **SMTP server** connection: a copy of the SMTP server OpenController itself sends email through. It sends to OpenController's recipients list, each person from their own lowest severity. The **Fallback** tab of **Channels** marks it **Default fallback receiver**.
+
+OpenController makes this connection only when an SMTP server is set up for it. Without one, **Fallback receivers** says **None** until you pick a channel. An Admin sets that server and the recipients list through the API, at `$OC/v1/notifications/email` and `$OC/v1/notifications/recipients`; the console has no page for them.
+
+## Choose the fallback receivers
+
+<Steps>
+  <Step title="Open Channels">
+    Go to **Settings** > **Notifications** > **Channels**, and open the **Fallback** tab.
+  </Step>
+  <Step title="Edit the fallback receivers">
+    Under **Fallback receivers**, select **Edit**. The dialog lists every channel.
+
+    {/* SCREENSHOT: notif-fallback | crop | The Fallback receivers dialog: Security on-call (Slack) switched on, SMTP server (Email) switched on with secops@example.com, oncall@example.com in its addresses field, alerts webhook switched off; Use the default, Cancel and Save at the bottom. */}
+    <img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-fallback.png" alt="The Fallback receivers dialog with two channels switched on and the addresses for the email one." />
+  </Step>
+  <Step title="Switch on the channels to use">
+    Switch on each channel that should get them. For an email connection, also type the addresses to send to, for example `secops@example.com, oncall@example.com`.
+  </Step>
+  <Step title="Save">
+    Select **Save**. A message says **Fallback receivers saved**.
+  </Step>
+</Steps>
+
+- **Use the default** goes back to the **SMTP server** connection.
+- To have no fallback receivers, switch every channel off and select **Save**. Events that name no receiver then reach only the SIEMs, and no one hears when a channel fails.
+
+A fallback receiver that is off is skipped, as any receiver is. One removed since shows as **Deleted: skipped**.
+
+## Who can use it
+
+Only **Admin** and **Owner** see and change the fallback receivers.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
+    Add a channel to use as a fallback receiver.
+  </Card>
+  <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">
+    Find unrouted events and send them to SIEMs.
+  </Card>
+</CardGroup>

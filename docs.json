@@ -165,6 +165,17 @@
                 ]
               },
               {
+                "group": "Notifications",
+                "pages": [
+                  "notifications/overview",
+                  "notifications/connect",
+                  "notifications/fallback-receivers",
+                  "notifications/templates",
+                  "notifications/delivery-log",
+                  "notifications/delivery-settings"
+                ]
+              },
+              {
                 "group": "Administer",
                 "pages": [
                   "administer/members-roles-teams",
@@ -336,6 +347,17 @@
                 "group": "Observability",
                 "pages": [
                   "integrations/otel"
+                ]
+              },
+              {
+                "group": "Notifications",
+                "pages": [
+                  "integrations/notifications/slack",
+                  "integrations/notifications/webhook",
+                  "integrations/notifications/email",
+                  "integrations/notifications/splunk",
+                  "integrations/notifications/sentinel",
+                  "integrations/notifications/syslog"
                 ]
               }
             ]
