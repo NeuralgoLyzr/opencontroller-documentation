@@ -46,7 +46,7 @@ Catalog skills and MCP services; serving endpoints, Genie spaces, apps and works
 
     | Verify check | Grant |
     |---|---|
-    | **Sign in** | The service principal added to the workspace, with an OAuth secret. |
+    | **Sign in** | The service principal added to the workspace, with an OAuth secret. A secret limited to the `all-apis:read` scope is enough for discovery. |
     | **Unity Catalog** | **USE CATALOG** on each catalog, and **USE SCHEMA** on its schemas. |
     | **Registered models** | **EXECUTE** on the models or their schemas, or **BROWSE** for metadata only. |
     | **Model Serving** | **CAN VIEW** on each serving endpoint. |
@@ -99,7 +99,7 @@ warehouse it can use, spend shows **not set up**; without the grants, **needs pe
 
 | Surface | Grant | Why |
 |---|---|---|
-| Sign in | The service principal in the workspace, with an OAuth secret | Gets a token (OAuth machine-to-machine, scope `all-apis`) |
+| Sign in | The service principal in the workspace, with an OAuth secret | Gets a token (OAuth machine-to-machine). It asks for the `all-apis` scope, and for `all-apis:read` if the workspace refuses that. |
 | Unity Catalog | **USE CATALOG**, **USE SCHEMA** | Lists catalogs and schemas, to find models, skills and MCP services. `system`, `samples`, `hive_metastore` and `__databricks*` catalogs are skipped. |
 | Registered models | **EXECUTE**, or **BROWSE** | Lists models and their versions |
 | MCP services | **EXECUTE** | Lists Unity Catalog MCP services |
@@ -111,6 +111,11 @@ warehouse it can use, spend shows **not set up**; without the grants, **needs pe
 
 MCP connections are not granted `USE CONNECTION`, which would let the principal call the server. A connection the
 principal cannot list is still found through the agents that use it.
+
+A principal limited to `all-apis:read` is discovered in full, since discovery only reads. Spend runs a query on a SQL
+warehouse, which a read-only token may be refused: if **Spend** shows **needs permission** for such a principal, give it
+the `all-apis` scope. Before version 0.325.1, a read-only principal is refused at **Sign in** (`HTTP 403 access_denied`,
+"Scopes 'all-apis' are not assigned to the client"): upgrade, or give it `all-apis`.
 
 If you set a **Control service principal**, Verify adds a **Control sign in** check that only proves it can get a
 token; it needs no grants, since Databricks has no changes yet.
