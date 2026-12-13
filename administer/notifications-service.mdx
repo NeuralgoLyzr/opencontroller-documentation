@@ -222,6 +222,9 @@ Its data stays until you delete it:
   the service call the API's port for secrets.
 - **Private addresses.** The service sends only to public addresses, so a connection cannot be pointed at your own
   network by mistake.
+- **No proxy.** The service sends straight to each receiver, not through the chart's outbound proxy (`proxy`),
+  because it checks the address it connects to. Your cluster needs direct outbound access to your receivers: HTTPS,
+  and your SMTP server's port.
 
 ## If something goes wrong
 
