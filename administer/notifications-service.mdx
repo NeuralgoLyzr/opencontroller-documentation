@@ -43,6 +43,7 @@ The service needs these keys:
 | Key | What it is for |
 |---|---|
 | `NOTIFICATIONS_API_KEY` | The key OpenController signs in to the service with. It is the module's **API key**. |
+| `NOTIFICATIONS_EVENTS_KEY` | The key a sender other than OpenController posts events to the service with. Nothing uses it yet, but the service doesn't start without it. |
 | `NOTIFICATIONS_RESOLVE_KEY` | The key the service asks the API for a connection's secret with. The API reads it from the same Secret. |
 | `SPARROW_ENCRYPTION_KEYS`, `SPARROW_ENCRYPTION_PRIMARY_KEY_ID` | Seal the receivers' secrets the service keeps: `k1=` and 64 hex characters, and `k1`. |
 | `NOTIFICATIONS_POSTGRES_PASSWORD` | The password of the service's own login on the gateway's RDS. |
@@ -57,11 +58,12 @@ to a file.
     KMS_KEY=$(cd foundation && tofu output -raw kms_key_arn)
     jq -n \
       --arg api "$(openssl rand -hex 32)" \
+      --arg events "$(openssl rand -hex 32)" \
       --arg resolve "$(openssl rand -hex 32)" \
       --arg seal "k1=$(openssl rand -hex 32)" \
       --arg pg "$(openssl rand -hex 24)" \
-      '{NOTIFICATIONS_API_KEY: $api, NOTIFICATIONS_RESOLVE_KEY: $resolve, SPARROW_ENCRYPTION_KEYS: $seal,
-        SPARROW_ENCRYPTION_PRIMARY_KEY_ID: "k1", NOTIFICATIONS_POSTGRES_PASSWORD: $pg}' |
+      '{NOTIFICATIONS_API_KEY: $api, NOTIFICATIONS_EVENTS_KEY: $events, NOTIFICATIONS_RESOLVE_KEY: $resolve,
+        SPARROW_ENCRYPTION_KEYS: $seal, SPARROW_ENCRYPTION_PRIMARY_KEY_ID: "k1", NOTIFICATIONS_POSTGRES_PASSWORD: $pg}' |
     aws secretsmanager create-secret --name opencontroller/deploy/notifications --kms-key-id "$KMS_KEY" \
       --secret-string file:///dev/stdin --query Name --output text
     ```
@@ -154,8 +156,8 @@ sealed.
 
 ## Change a key
 
-Each of `NOTIFICATIONS_API_KEY` and `NOTIFICATIONS_RESOLVE_KEY` may hold two keys, separated by a comma, so you can
-change one without stopping deliveries. For the API key:
+Each of `NOTIFICATIONS_API_KEY`, `NOTIFICATIONS_EVENTS_KEY` and `NOTIFICATIONS_RESOLVE_KEY` may hold two keys,
+separated by a comma, so you can change one without stopping deliveries. For the API key:
 
 <Steps>
   <Step title="Add the new key">
@@ -193,6 +195,9 @@ well as the service, since the API reads the key from the same Secret:
 ```bash
 kubectl -n opencontroller rollout restart deploy/opencontroller-api deploy/opencontroller-notifications
 ```
+
+For the events key, do the same with `NOTIFICATIONS_EVENTS_KEY`, and give the new key to whatever posts events in
+place of the console.
 
 Never replace `SPARROW_ENCRYPTION_KEYS` this way. To move to a new sealing key, add it after the first
 (`k1=…,k2=…`), set `SPARROW_ENCRYPTION_PRIMARY_KEY_ID` to `k2`, and keep `k1`.
