@@ -188,6 +188,7 @@
                   "administer/secrets-auth",
                   "administer/monitoring",
                   "administer/ask-ctrl-computeragent",
+                  "administer/notifications-service",
                   "administer/guide-sso-okta",
                   "administer/guide-gateway-sso-okta"
                 ]
