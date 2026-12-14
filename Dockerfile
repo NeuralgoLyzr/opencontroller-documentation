@@ -31,13 +31,17 @@ RUN find /out -type f \( -name '*.html' -o -name '*.css' \) -exec sed -i \
 RUN elsewhere=$(find /out -type f \( -name '*.html' -o -name '*.txt' -o -name '*.css' \) -exec grep -lE '"/fonts/|https?://(fonts\.(googleapis|gstatic)\.com|preview\.opencontroller\.sh)' {} +); \
     if [ -n "$elsewhere" ]; then echo "addresses elsewhere in:" $elsewhere >&2; exit 1; fi
 
-# nginx 1.30.8 fixes the HTTP/2, HTTP/3, resolver and mail-proxy flaws
-# disclosed on 2026-11-18 (CVE-2026-123007, CVE-2026-123633 and others).
+# nginx 1.30.9, the image the console runs (opencontroller's
+# apps/console/Dockerfile). 1.30.8 fixed the HTTP/2, HTTP/3, resolver and
+# mail-proxy flaws disclosed on 2026-11-18 (CVE-2026-123007, CVE-2026-123633
+# and others); 1.30.9 those of 2026-12-09 (CVE-2026-137663, CVE-2026-141128,
+# -141132, -141133, -141135, -141138), on Alpine packages past the openssl,
+# libxml2 and busybox fixes the 1.30.8 image lacks.
 # The unprivileged image has no build of it yet, so the official one is
 # made unprivileged here as that image does it: no user directive, the
 # pid and temp files under /tmp, its config writable by the nginx user
 # (uid 101) for the start-up scripts, and that uid to run as.
-FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+FROM nginx:1.30.9-alpine@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5
 RUN sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
     && printf '%s\n' 'client_body_temp_path /tmp/client_temp;' 'proxy_temp_path /tmp/proxy_temp;' \
          'fastcgi_temp_path /tmp/fastcgi_temp;' 'uwsgi_temp_path /tmp/uwsgi_temp;' 'scgi_temp_path /tmp/scgi_temp;' \
