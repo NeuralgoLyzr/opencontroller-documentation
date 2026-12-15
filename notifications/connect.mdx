@@ -38,37 +38,41 @@ A connection's kind cannot change once it is made. To use another kind, make a n
 
 To add more of the same kind, select **Add** beside the kind under **Notifications only**. Once a Microsoft integration is connected, **Microsoft Sentinel** connections are listed on its row instead, with **Add** there.
 
-<Warning>Secret fields, such as a webhook URL or a token, are kept in your organization's secrets manager and never shown again. When you edit, leave one empty to keep it. If you change where it is sent, the form says **Give it again: where it is sent changed.**</Warning>
+<Warning>Secret fields, such as a webhook URL or a token, are kept in your organization's secrets manager and never shown again. When you edit, leave one empty to keep it. An optional one has **Remove** beside it, to take it out when you save. If you change where a secret is sent, the form says **Give it again: where it is sent changed.**</Warning>
 
 ## Narrow what a SIEM is sent
 
 Every event goes to each SIEM that is on. A SIEM's filter narrows that:
 
-- **Severity**: the lowest severity it is sent, for example **high and above**. **Every severity** sends all.
+- **Severity**: the lowest severity it is sent, for example **High and above**. **Every severity** sends all.
 - **Sources**: the senders it is sent. Untick a source to stop sending its events there: **rekori** (the LLM gateway), **evals**, or **platform** (OpenController itself). At least one must stay ticked.
 
-A sender added later reaches every SIEM until you untick it. An event that names a SIEM, or falls back to it, gets there whatever its filter.
+A sender added later reaches every SIEM until you untick it. An event that names a SIEM gets there whatever its filter.
 
-{/* SCREENSHOT: notif-siem-filter | crop | The Connect Splunk dialog, bottom part only: Severity set to high and above, Sources with rekori and platform ticked and evals unticked. */}
+{/* SCREENSHOT: notif-siem-filter | crop | The Connect Splunk dialog, bottom part only: Severity set to High and above, Sources with rekori and platform ticked and evals unticked. */}
 <img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-siem-filter.png" alt="A SIEM's filter with a lowest severity and the senders it is sent." />
 
 ## Read a connection
 
 Go to **Integrations** > **Notifications**. The **Channels** and **SIEMs** tabs list the connections of each kind. Select a connection to open its side card. It shows:
 
+- Its kind's **Setup guide**.
 - Its state, such as **Working**, **Saved, not tested**, **Failing** or **Paused in Notifications**, and its **On** switch.
 - Its last delivery and its last test.
+- For an email connection, **Default email**: whether OpenController's own email to people goes through it. See [The default email connection](/integrations/notifications/email#the-default-email-connection).
 - Its **ID**, **Kind** and settings. A secret shows only as **Kept in the secrets manager**. A SIEM also shows its **Severity** and **Sources**.
 - **Deliveries**: **Open in Delivery log →** and **Retry dead letters**. See [Delivery log](/notifications/delivery-log).
 
-{/* SCREENSHOT: notif-side-card | crop | The side card of Splunk production: Working, On, Last delivery 3 minutes ago, Last test Delivered; ID, Kind, settings with the token as Kept in the secrets manager, Severity high and above, Sources rekori, platform; the Deliveries box; Remove, Send a test and Edit at the bottom. */}
+{/* SCREENSHOT: notif-side-card | crop | The side card of Splunk production: Working, On, Last delivery 3 minutes ago, Last test Delivered; ID, Kind, settings with the token as Kept in the secrets manager, Severity High and above, Sources rekori, platform; the Deliveries box; Remove, Send a test and Edit at the bottom. */}
 <img className="w-[420px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-side-card.png" alt="A connection's side card with its state, settings, deliveries and actions." />
 
 ## Send a test
 
 On the side card, select **Send a test**. OpenController sends one test now, the same way a real delivery goes. For an email connection, type the address in **Send it to**, then select **Send**.
 
-A message says **Test delivered to** the connection, or why it failed. The side card keeps the result as **Last test**. A connection must be on to be tested.
+A message says **Test delivered to** the connection, or why it failed or was not sent. The side card keeps the result as **Last test**. A connection must be on to be tested, and takes one test every 2 seconds.
+
+To test the words of a message instead, [send a template as a test](/notifications/templates#send-a-test).
 
 ## Turn a connection off and on
 
@@ -84,7 +88,13 @@ The audit log records each connection made, changed or removed, never a secret's
 
 ## Where OpenController sends
 
-OpenController sends only to public addresses, email included, and never follows a redirect. To send to a server inside your network, such as an SMTP relay, ask whoever runs your OpenController to allow that network.
+OpenController sends only to public addresses, email included, and never follows a redirect. To send to a server inside your network, such as an SMTP relay, ask whoever runs your OpenController to [allow that network](/administer/notifications-service#allow-a-private-network).
+
+What it sends is encrypted, with these exceptions:
+
+- Slack, Splunk and Microsoft Sentinel take only `https` addresses.
+- Email with **Security** set to **None**, and syslog over **TCP**, are sent only to networks whoever runs your OpenController has allowed.
+- A webhook may have an `http` address, and its deliveries are then unencrypted. Use `https`.
 
 ## Next steps
 
