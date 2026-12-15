@@ -31,7 +31,7 @@ sends to OpenController's recipients list.
 
 - The server's host and port, and its security: STARTTLS (usually port 587), TLS (usually 465), or none.
 - A server at a public address. For a relay inside your network, ask whoever runs your OpenController to allow that
-  network.
+  network. A server with no encryption is reached only on a network they allow.
 - A sender address the server lets you send from: for Amazon SES, a verified identity; for Microsoft 365, the mailbox
   that signs in or one it may send as.
 - A username and password from whoever runs the mail service, unless the server takes mail without them.
@@ -66,7 +66,8 @@ The server must accept a username and password (SMTP AUTH). OpenController signs
         - **Security**: **STARTTLS** (the default), **TLS**, or **None (inside your network only)**.
         - **Sender**: the one address the email comes from, alone or after the name mail shows, for example
           `alerts@example.com` or `Ops Team <alerts@example.com>`.
-        - **Username** and **Password** (optional): both, or neither. No password with **None**.
+        - **Username** and **Password** (optional): both, or neither. No password with **None**. To take out a saved
+          password, select **Remove** beside it when you edit the connection, and clear **Username**.
 
         Select **Save channel**. The connection is on as soon as it is saved.
       </Step>
@@ -93,7 +94,8 @@ The server must accept a username and password (SMTP AUTH). OpenController signs
 
     Every setting is a string, the port too. `security` is `starttls`, `tls` or `none`. The password is never
     returned. To change the connection, send `PUT /v1/notifications/connections/{id}` with the whole connection, and
-    leave `password` out to keep it, unless the host or port changes. To remove it, send
+    leave `password` out to keep it, unless the host or port changes. To sign in with none, send `password` and
+    `username` empty. To remove the connection, send
     `DELETE /v1/notifications/connections/{id}`.
   </Tab>
 </Tabs>
@@ -131,10 +133,11 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 |---|---|---|
 | *must be a server's name or address, with no scheme or port* under **Host** | A URL, or `host:port` | Give the name alone, and the port in **Port**. |
 | *must be one email address* under **Sender** | More than one address, or a name with a comma not in quotes | Give one address, alone or after a name, for example `"Ops, EMEA" <alerts@example.com>`. |
-| *needs settings.username* under **Password**, or the other way round | One without the other | Give both, or neither. |
-| *cannot be set with settings.security none* under **Password** | A password over an unencrypted connection | Choose **STARTTLS** or **TLS**, or sign in with none. |
-| *is required again when settings.host changes* (or *settings.port*) under **Password** | The host or port changed, and the password was left empty | Type the password again. |
+| *needs Username* under **Password**, or the other way round | One without the other | Give both, or neither. **Remove** takes out a saved password. |
+| *cannot be set with Security none* under **Password** | A password over an unencrypted connection | Choose **STARTTLS** or **TLS**, or **Remove** the password and clear **Username**. |
+| *is required again when Host changes* (or *Port*) under **Password** | The host or port changed, and the password was left empty | Type the password again. |
 | Test: **server error (502)** | Wrong host or port, the wrong security for the port (STARTTLS on 465, TLS on 587), a refused sign-in, or a server inside your network | Check the three against the mail service, then the credentials. For a private address, ask whoever runs your OpenController. |
+| Test: *… is not in NOTIFICATIONS_ALLOWED_NETWORKS* | **Security** is **None**, and the server is not in a network your OpenController allows | Choose **STARTTLS** or **TLS**, or ask whoever runs your OpenController to allow that network. |
 | Test: **client error (422)** | The server refused an address | Check the test address, and that **Sender** may send through this server. |
 | Test: **Delivered**, but no email | The mail service took it and did not deliver it | Check spam, and the mail service's own log. |
 
@@ -142,8 +145,8 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 
 - The **Password** is kept in your organization's secrets manager, and never shown again or logged. Type it again when
   **Host** or **Port** changes, so no one can send it to a server of their own.
-- STARTTLS and TLS check the server's certificate against **Host**. **None** sends email unencrypted: use it only for a
-  relay inside your network, and only one whoever runs your OpenController has allowed. As with the other kinds,
+- STARTTLS and TLS check the server's certificate against **Host**. **None** sends email unencrypted, so it
+  reaches only a relay on a network whoever runs your OpenController has allowed. As with the other kinds,
   OpenController reaches a server at a private address only on a network they allow.
 
 ## Remove the connection

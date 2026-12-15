@@ -46,7 +46,8 @@ delivery's signature before you act on it. Answer at once, and do the work after
 
         - **Name**: how people will recognize it, up to 80 characters.
         - **URL**: the endpoint, for example `https://hooks.example.com/opencontroller`.
-        - **Signing secret** (optional): the same secret the endpoint has.
+        - **Signing secret** (optional): the same secret the endpoint has. To stop signing, select **Remove** beside it when
+          you edit the connection.
 
         Select **Save channel**. The connection is on as soon as it is saved.
       </Step>
@@ -89,7 +90,8 @@ One `POST` per event, with `Content-Type: application/json`:
 }
 ```
 
-`kind` is the sender: `rekori`, `evals` or `platform`. `subject` and `text` are the event's message as plain text, and
+`kind` is the sender: `rekori`, `evals` or `platform`, or `notifications` for the service's own notices and template
+tests. A connection's test has none. `subject` and `text` are the event's message as plain text, and
 `data` is the event's data. `actions` is the event's [buttons](/notifications/templates#buttons), each with its `label`, `url` and `style` (`primary`,
 `default` or `danger`), and is left out when it has none. The body has a few more fields. Ignore the ones you don't use.
 

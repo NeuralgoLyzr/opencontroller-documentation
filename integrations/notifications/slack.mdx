@@ -86,7 +86,7 @@ its text, in Slack's formatting. [Templates](/notifications/templates) set the w
 escaped, so they can never mention, ping or link anyone. While the connection is off, nothing is sent to it.
 
 An event's [buttons](/notifications/templates#buttons) show as a button each under the message. A message from a built-in template has a bar in the
-severity's colour beside it.
+severity's colour beside it, and lists at most ten items.
 
 ## Send a test
 
@@ -117,7 +117,8 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 ## Secrets and data
 
 The **Incoming webhook URL** is kept in your organization's secrets manager. It is never shown again, logged, or
-written to the audit log. Slack receives the rendered subject and text only. Nothing else of the event is posted.
+written to the audit log. Slack receives the rendered subject, text and buttons only. Nothing else of the event is
+posted.
 
 ## Remove the connection
 

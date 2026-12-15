@@ -46,16 +46,16 @@ OpenController signs in with an **HEC token**.
         Go to **Integrations** > **Connect**, and under **SIEMs**, select **Splunk**. Or, on the **Notifications** tab, open **SIEMs** and select **Add** beside **Splunk**.
       </Step>
       <Step title="Fill in Connect Splunk">
-        {/* SCREENSHOT: notif-splunk-form | crop | Integrations > Connect > Splunk: the Connect Splunk dialog, Name Splunk production, Collector URL https://splunk.example.com:8088/services/collector/event, HEC token (shown as dots), Index security, Severity medium and above, Sources rekori and platform ticked, evals unticked. Crop to the dialog. */}
+        {/* SCREENSHOT: notif-splunk-form | crop | Integrations > Connect > Splunk: the Connect Splunk dialog, Name Splunk production, Collector URL https://splunk.example.com:8088/services/collector/event, HEC token (shown as dots), Index security, Severity Medium and above, Sources rekori and platform ticked, evals unticked. Crop to the dialog. */}
         <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-splunk-form.png" alt="The Connect Splunk dialog with the collector URL, token, index and the severity and sources filter." />
 
         - **Name**: how people will recognize it, up to 80 characters, for example `Splunk production`.
-        - **Collector URL**: the full URL, path included.
+        - **Collector URL**: the full `https` URL, path included.
         - **HEC token**: the token's value.
         - **Index** (optional): left empty, the token's default index.
         - **Source type** (optional): left empty, `opencontroller:notification`.
         - **Severity**: the least urgent severity sent: **Every severity**, or a severity and above, such as
-          **medium and above**.
+          **Medium and above**.
         - **Sources**: the senders whose events are sent: **rekori**, **evals**, **platform**. At least one stays
           ticked.
 
@@ -102,7 +102,7 @@ default), and its own time as `_time`. Search with `sourcetype="opencontroller:n
 |---|---|
 | `event.event.id` | The event's id |
 | `event.event.type` | What happened; `notifications.test` for a test |
-| `event.event.kind` | The sender: rekori, evals or platform |
+| `event.event.kind` | The sender: rekori, evals or platform, or notifications for the service's own notices and template tests. Left out of this connection's test |
 | `event.event.severity` | critical, high, medium, low or info |
 | `event.event.timestamp` | When it happened |
 | `event.subject`, `event.text` | The event's message, as plain text |
@@ -128,8 +128,8 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 
 | What you see | Why | Fix |
 |---|---|---|
-| *must be an https or http URL* under **Collector URL** | Not a full URL | Give the scheme, host, port and path. |
-| *is required again when settings.url changes* under **HEC token** | The URL changed, and the token was left empty | Type the token again. |
+| *must be an https URL* under **Collector URL** | Not an `https` URL, or not whole | Give `https://`, the host, port and path. |
+| *is required again when Collector URL changes* under **HEC token** | The URL changed, and the token was left empty | Type the token again. |
 | *Tick at least one source, or turn this SIEM off.* | Every source is unticked | Tick one, or turn the connection off. |
 | Test: **client error (401)** or **(403)** | The token is wrong, or disabled | Check the token, and that tokens are enabled in **Global Settings**. |
 | Test: **client error (400)** | An index the token may not write to, or indexer acknowledgement on | Allow the index on the token. Turn acknowledgement off. |
@@ -140,7 +140,9 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 ## Secrets and data
 
 - The **HEC token** is kept in your organization's secrets manager, and never shown again or logged. Type it again when
-  **Collector URL** changes, so no one can send it to a collector of their own. An `http://` URL sends it unencrypted.
+  **Collector URL** changes, so no one can send it to a collector of their own.
+- **Collector URL** must be `https`, so the token is never sent unencrypted. A connection saved with `http://` before
+  that was required keeps sending until its next save, which asks for an `https` URL and the token again.
 - Splunk receives every event the filter lets through, with its subject, text and all of its data. Raise **Severity**,
   or untick a source, to send less.
 

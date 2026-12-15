@@ -21,7 +21,7 @@ There is no sign-in. OpenController checks the server's certificate, and sends n
 - The server's name or IP address. Over TLS, its certificate must be valid for that name, from a public authority or
   from one whose certificate you have in PEM.
 - A server at a public address. For a server inside your network, ask whoever runs your OpenController to allow that
-  network.
+  network. Plain TCP goes only to a network they allow.
 - In OpenController, the **Admin** role.
 
 ## Set up the syslog server
@@ -48,7 +48,7 @@ There is no sign-in. OpenController checks the server's certificate, and sends n
         Go to **Integrations** > **Connect**, and under **SIEMs**, select **Syslog**. Or, on the **Notifications** tab, open **SIEMs** and select **Add** beside **Syslog**.
       </Step>
       <Step title="Fill in Connect Syslog">
-        {/* SCREENSHOT: notif-syslog-form | crop | Integrations > Connect > Syslog: the Connect Syslog dialog, Name Syslog production, Host syslog.example.com, Port 6514, Protocol TLS, CA certificate empty, App name empty, Severity medium and above, all Sources ticked. Crop to the dialog. */}
+        {/* SCREENSHOT: notif-syslog-form | crop | Integrations > Connect > Syslog: the Connect Syslog dialog, Name Syslog production, Host syslog.example.com, Port 6514, Protocol TLS, CA certificate empty, App name empty, Severity Medium and above, all Sources ticked. Crop to the dialog. */}
         <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-syslog-form.png" alt="The Connect Syslog dialog with host, port, protocol and the severity and sources filter." />
 
         - **Name**: how people will recognize it, up to 80 characters, for example `Syslog production`.
@@ -57,7 +57,7 @@ There is no sign-in. OpenController checks the server's certificate, and sends n
         - **Protocol**: **TLS** (the default), or **TCP (inside your network only)**.
         - **CA certificate** (optional): the private authority's certificate, PEM. Then only it is trusted.
         - **App name** (optional): the messages' APP-NAME; `opencontroller` if left empty.
-        - **Severity**: **Every severity**, or a severity and above, such as **medium and above**.
+        - **Severity**: **Every severity**, or a severity and above, such as **Medium and above**.
         - **Sources**: **rekori**, **evals**, **platform**. At least one stays ticked.
 
         Select **Save SIEM**. The connection is on as soon as it is saved.
@@ -103,7 +103,7 @@ off, nothing is sent to it.
 | HOSTNAME | `opencontroller` |
 | APP-NAME | **App name**, `opencontroller` by default |
 | MSGID | The event's type; `notifications.test` for a test |
-| MSG | JSON: the event's id, type, sender (`kind`), timestamp and severity under `event`, then `subject`, `text`, `data` and, if it has any, the event's `actions` |
+| MSG | JSON: the event's id, type, sender (`kind`: rekori, evals or platform, or notifications for the service's own notices and template tests), timestamp and severity under `event`, then `subject`, `text`, `data` and, if it has any, the event's `actions` |
 
 So a high-severity event begins `<107>1`, and an info one `<110>1`.
 
@@ -130,6 +130,7 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 |---|---|---|
 | *must be a server's name or address, with no scheme or port* under **Host** | A URL, `host:port`, or an address in brackets | Give the name or IP address alone, and the port in **Port**. |
 | *must be PEM certificates* under **CA certificate** | Not a PEM certificate | Paste it whole, `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`. |
+| Test: *… is not in NOTIFICATIONS_ALLOWED_NETWORKS* | **Protocol** is **TCP**, and the server is not in a network your OpenController allows | Choose **TLS**, or ask whoever runs your OpenController to allow that network. |
 | Test: **server error (502)** at once | Nothing listens on that port, or the server is inside your network | Check **Host** and **Port**. For a private address, ask whoever runs your OpenController. |
 | Test: **server error (502)** with a TLS listener | The certificate is not from a trusted authority, or not for **Host** | Give **CA certificate**, or use the name the certificate is for. |
 | Test: **server error (502)** after the wait | **TLS** sent to a plain TCP listener | Set **Protocol** to match the listener. |
@@ -140,7 +141,8 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 - No setting is secret: every one is shown, the CA certificate too. They are still kept in your organization's secrets
   manager.
 - **TLS** is 1.2 or later, and checks the server's certificate against **Host**. With **CA certificate**, only that
-  authority is trusted. **TCP** sends every notification unencrypted: use it only inside your network.
+  authority is trusted. **TCP** sends every notification unencrypted, so it reaches only a server
+  in a network whoever runs your OpenController has allowed.
 - The server receives every event the filter lets through, with its subject, text and all of its data.
 
 ## Remove the connection

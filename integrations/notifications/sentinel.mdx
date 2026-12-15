@@ -67,7 +67,7 @@ connection's own app, not the one the [Microsoft integration](/integrations/micr
         are under **Notifications only**.
       </Step>
       <Step title="Fill in Connect Microsoft Sentinel">
-        {/* SCREENSHOT: notif-sentinel-form | crop | Integrations > Connect > Microsoft Sentinel: the Connect Microsoft Sentinel dialog, Name Microsoft Sentinel production, placeholder tenant and client IDs (all zeros and all ones), Client secret (shown as dots), Ingestion endpoint, Data collection rule ID dcr-…, Stream left empty, Severity high and above, all Sources ticked. Crop to the dialog. */}
+        {/* SCREENSHOT: notif-sentinel-form | crop | Integrations > Connect > Microsoft Sentinel: the Connect Microsoft Sentinel dialog, Name Microsoft Sentinel production, placeholder tenant and client IDs (all zeros and all ones), Client secret (shown as dots), Ingestion endpoint, Data collection rule ID dcr-…, Stream left empty, Severity High and above, all Sources ticked. Crop to the dialog. */}
         <img className="w-[440px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-sentinel-form.png" alt="The Connect Microsoft Sentinel dialog with the app, endpoint, rule ID and the severity and sources filter." />
 
         - **Name**: how people will recognize it, up to 80 characters.
@@ -75,7 +75,7 @@ connection's own app, not the one the [Microsoft integration](/integrations/micr
         - **Ingestion endpoint**: the endpoint's Logs Ingestion URL.
         - **Data collection rule ID**: the rule's `immutableId`, `dcr-…`.
         - **Stream**: left empty, `Custom-OpenControllerNotifications_CL`.
-        - **Severity**: **Every severity**, or a severity and above, such as **high and above**.
+        - **Severity**: **Every severity**, or a severity and above, such as **High and above**.
         - **Sources**: **rekori**, **evals**, **platform**. At least one stays ticked.
 
         Select **Save SIEM**. The connection is on as soon as it is saved.
@@ -123,7 +123,7 @@ off, nothing is sent to it.
 | `TimeGenerated` | When the event happened |
 | `EventId` | The event's id |
 | `EventType` | What happened; `notifications.test` for a test |
-| `EventKind` | The sender: rekori, evals or platform |
+| `EventKind` | The sender: rekori, evals or platform, or notifications for the service's own notices and template tests. Empty for this connection's test |
 | `EventGroup` | The event's group, if it has one |
 | `Severity` | critical, high, medium, low or info |
 | `Subject`, `Text` | The event's message, as plain text |
@@ -153,7 +153,7 @@ What fails for good becomes a dead letter, and the default receivers are told. F
 | What you see | Why | Fix |
 |---|---|---|
 | *must be an https URL* under **Ingestion endpoint** | Not an `https` URL | Copy the Logs Ingestion URL whole. |
-| *is required again when settings.tenant_id changes* (or *settings.endpoint*) under **Client secret** | The tenant or endpoint changed, and the secret was left empty | Type the secret again. |
+| *is required again when Tenant ID changes* (or *Ingestion endpoint*) under **Client secret** | The tenant or endpoint changed, and the secret was left empty | Type the secret again. |
 | Test: **client error (422)** | A wrong tenant ID, client ID or secret, or an expired secret | Check the three. Make a new secret, and **Edit** the connection. |
 | Test: **client error (403)** | The app has no Monitoring Metrics Publisher on this rule yet | Assign the role on the rule. Wait, and test again. |
 | Test: **client error (404)** or **(400)** | The rule ID or stream does not match the rule | Copy `immutableId` and the stream's name from the rule's **JSON View**. |
