@@ -11,13 +11,13 @@ The notifications service delivers OpenController's events to Slack, webhooks, e
 [Notifications](/notifications/overview)). It runs in your cell beside OpenController's API, and only the API reaches
 it. It keeps its queue and its delivery log in a PostgreSQL database of its own, on the RDS instance the installation
 made for the LLM gateway. When it sends to a connection, it asks the API for that connection's secret, which stays in
-your secrets manager.
+your secrets manager. When an event names a team, it asks the API who is in it.
 
 ```mermaid
 flowchart LR
   P["People, in the console"] --> API["OpenController API"]
   API -->|"events and settings"| N["Notifications service"]
-  N -->|"a connection's secret"| API
+  N -->|"a connection's secret, a team's members"| API
   N --> R["Slack, webhooks, email, SIEMs"]
   N --> NDB[("Its database, on the gateway's RDS")]
 ```
@@ -44,7 +44,7 @@ The service needs these keys:
 |---|---|
 | `NOTIFICATIONS_API_KEY` | The key OpenController signs in to the service with. It is the module's **API key**. |
 | `NOTIFICATIONS_EVENTS_KEY` | The key a sender other than OpenController posts events to the service with. Nothing uses it yet, but the service doesn't start without it. |
-| `NOTIFICATIONS_RESOLVE_KEY` | The key the service asks the API for a connection's secret with. The API reads it from the same Secret. |
+| `NOTIFICATIONS_RESOLVE_KEY` | The key the service asks the API for a connection's secret, or a team's members, with. The API reads it from the same Secret. |
 | `SPARROW_ENCRYPTION_KEYS`, `SPARROW_ENCRYPTION_PRIMARY_KEY_ID` | Seal the receivers' secrets the service keeps: `k1=` and 64 hex characters, and `k1`. |
 | `NOTIFICATIONS_POSTGRES_PASSWORD` | The password of the service's own login on the gateway's RDS. |
 
@@ -203,6 +203,47 @@ Never replace `SPARROW_ENCRYPTION_KEYS` this way. To move to a new sealing key, 
 (`k1=…,k2=…`), set `SPARROW_ENCRYPTION_PRIMARY_KEY_ID` to `k2`, and keep `k1`.
 {/* TODO verify: whether the service seals again with the primary key what k1 sealed, so that k1 can be removed */}
 
+## Allow a private network
+
+The service sends only to public addresses, so a connection cannot be pointed at your own network by mistake. To let it
+reach servers inside your network, such as an SMTP relay or a syslog collector, give their networks in
+`NOTIFICATIONS_ALLOWED_NETWORKS`: CIDR ranges, separated by commas. Keep each as narrow as you can.
+
+<Warning>
+This allows every kind of connection to reach those networks, not only email or syslog. They are also the only
+networks the service sends to unencrypted: email with **Security** set to **None**, and syslog over **TCP**.
+</Warning>
+
+<Steps>
+  <Step title="Add it to the keys">
+    The service reads its settings from the same Secret as its keys:
+
+    ```bash
+    S=opencontroller/deploy/notifications
+    NETWORKS=10.20.0.0/24   # your networks; for several: 10.20.0.0/24,10.30.5.10/32
+    aws secretsmanager get-secret-value --secret-id "$S" --query SecretString --output text |
+      jq --arg nets "$NETWORKS" '.NOTIFICATIONS_ALLOWED_NETWORKS = $nets' |
+      aws secretsmanager put-secret-value --secret-id "$S" --secret-string file:///dev/stdin --query VersionId --output text
+    ```
+  </Step>
+  <Step title="Restart the service with it">
+    Make the Kubernetes Secret again (step 1), then restart the service:
+
+    ```bash
+    kubectl -n opencontroller rollout restart deploy/opencontroller-notifications
+    ```
+
+    A range that is not a CIDR stops the new pods from starting, and their log names the problem.
+  </Step>
+  <Step title="Check it">
+    In **Integrations**, send a test to the connection. Your cluster must also have a route to that network.
+  </Step>
+</Steps>
+
+The SMTP server OpenController itself sends email through, for example to say this service is down, has a setting of its
+own. If that server is inside your network, set `NOTIFICATIONS_SMTP_PRIVATE_NETWORKS: allow` under `env` in your
+`overrides.yaml`, and run `tofu apply`.
+
 ## Turn it off
 
 In `overrides.yaml`, set `enabled: false` under `notifications`, or delete the lines you added. Then run `tofu apply`.
@@ -225,8 +266,8 @@ Its data stays until you delete it:
   `NOTIFICATIONS_POSTGRES_PASSWORD`, and leave `postgres.shared` out.
 - **Only the API reaches it.** The cell's network policy lets only OpenController's API call the service, and only
   the service call the API's port for secrets.
-- **Private addresses.** The service sends only to public addresses, so a connection cannot be pointed at your own
-  network by mistake.
+- **Private addresses.** The service sends only to public addresses, and to the networks you
+  [allow](#allow-a-private-network).
 - **No proxy.** The service sends straight to each receiver, not through the chart's outbound proxy (`proxy`),
   because it checks the address it connects to. Your cluster needs direct outbound access to your receivers: HTTPS,
   and your SMTP server's port.
@@ -239,6 +280,7 @@ Its data stays until you delete it:
 | `CreateContainerConfigError` on the pods | The Secret `opencontroller-notifications-env`, or a key in it, is missing | Step 1. |
 | `ImagePullBackOff` on the pods | The image's `repository` or `tag` is wrong, or your release has no notifications image | Check `image.notifications` against step 2. If it matches, ask Lyzr. |
 | **Check connection** fails | The service is not ready, or the **API key** is not the one in the Secret | Wait until both pods are `READY 1/1`, then copy the key again (step 3). |
+| A test is not sent, and says *… is not in NOTIFICATIONS_ALLOWED_NETWORKS* | The connection sends unencrypted, to a server outside the networks you allow | Turn on encryption in the connection, or [allow the network](#allow-a-private-network). |
 | Tests to a connection fail, and the service's log shows `resolve: the platform refused the API key` | The API and the service hold different resolve keys | Make the Secret again (step 1), then restart both, as in [Change a key](#change-a-key). |
 
 ## Next steps
