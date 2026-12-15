@@ -26,7 +26,7 @@ Open one to read its **ID**, **Channels**, the format it is **Written in**, its 
 
 ## Built-in templates
 
-The notifications service comes with six templates of its own, marked **Built-in**. They share one design and are sent to email, Slack and plain text. In Slack, a built-in has a bar in the severity's colour beside the message.
+The notifications service comes with six templates of its own, marked **Built-in**. They share one design and are sent to email, Slack and plain text. In Slack, a built-in has a bar in the severity's colour beside the message, and lists at most ten items.
 
 | ID | Name | For |
 |---|---|---|
@@ -39,7 +39,7 @@ The notifications service comes with six templates of its own, marked **Built-in
 
 Every built-in shows the event's severity as a badge: **Critical**, **High**, **Medium**, **Low** or **Info**. An event that resolves an earlier one shows **Resolved**, in green. One whose request was declined shows **Declined**, in grey.
 
-A built-in can't be changed or deleted. Its page says **Built into the notifications service: it can't be changed or deleted.** You can read it, preview it, and start a template of your own from it.
+A built-in can't be changed or deleted. Its page says **Built into the notifications service: it can't be changed or deleted.** You can read it, preview it, [send a test of it](#send-a-test), and start a template of your own from it.
 
 ## Make a template
 
@@ -94,7 +94,9 @@ The subject and each message are written in an editor that knows the template la
 
 ### Customize one channel
 
-With several channels, a tab shows each one. Select **Customize for** a channel, for example **Customize for Slack**, to write that channel a message of its own, in its own format. A dot on its tab marks it. **Use the shared message** goes back.
+With several channels, a tab shows each one. Select **Customize for** a channel, for example **Customize for Slack**, to write that channel a message of its own. It starts as the shared message, converted to that channel's format. A dot on its tab marks it. **Use the shared message** goes back, and discards the channel's own message.
+
+To add or remove a channel, select **Edit channels**.
 
 ### Preview
 
@@ -106,6 +108,8 @@ Select **Preview** to see the message as each channel shows it, filled with the 
 - **Plain text**: what webhooks and SIEMs get.
 
 Pick a **Severity** to see the message at that level. Under **Actions**, add or remove the buttons the sample event carries. See [Buttons](#buttons). If it says **This preview can't render.**, fix the content or the examples before you save.
+
+The service renders only a few previews, checks and template tests at once, at most 8 on each of its replicas. If it says **too many templates are rendering at once**, wait a second and try again.
 
 {/* SCREENSHOT: notif-template-preview | crop | The Preview dialog for the Digest built-in: Email, Light, Severity high, the actions Open findings and Snooze a day, and the email with its three items and two buttons. */}
 <img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-template-preview.png" alt="The Preview dialog showing the Digest email with its items and two buttons." />
@@ -123,6 +127,27 @@ Each problem has **Go to**, which takes you to where it is in the editor. **Keep
 {/* SCREENSHOT: notif-template-save | crop | The Save Policy violation dialog: Revision 1 → 2, Format before saving on (Re-indents Shared message, 9 → 7 lines), one suggestion with Go to, and Keep editing and Save revision 2. */}
 <img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-template-save.png" alt="The save dialog with Format before saving on, one suggestion, and the Save revision 2 button." />
 
+## Send a test
+
+An **Admin** can send a template to see it arrive. It works for your own templates and the built-ins.
+
+<Steps>
+  <Step title="Open the test">
+    Open the template and select **Send a test**.
+  </Step>
+  <Step title="Pick where it goes">
+    - **Email through**: the email connection to send with. Under **Send it to**, add up to ten addresses, or teams. A team's members do not count against the ten.
+    - **Channels**: the other connections to send to.
+
+    The dialog offers only connections that are on, and that the template is written for. Webhooks and SIEMs take a template with **Plain text**.
+  </Step>
+  <Step title="Send it">
+    Select **Send test**. A message says how many destinations it was sent to. Select **Open in the log** to see each one arrive.
+  </Step>
+</Steps>
+
+The test has severity info, and is filled with the examples under **Variables**. It goes only where you picked: no default receiver and no other SIEM gets it. The [delivery log](/notifications/delivery-log) keeps it, with the type `notifications.test`.
+
 ## Buttons
 
 An event can carry up to five **actions**: links its receivers can follow, each with a label. Each channel shows them in its own way:
@@ -139,6 +164,19 @@ A template places them with `{{actions}}`, or reads each one's `label` and `url`
 - Values from the event are escaped. They cannot mention or link anyone in Slack, or add tags to an email.
 - The content can also read `{{.receiver.name}}`, `{{.event.severity}}`, `{{.event.timestamp}}`, `{{.actions}}` and `{{.now}}`, and use `{{if}}`, `{{range}}` and `{{with}}`.
 - A template that does not parse is refused when you save it.
+
+### Limits
+
+| What | Limit |
+|---|---|
+| A template's subject, or one message | 64 KB |
+| What one copy renders to | 256 KB |
+| Time to render one copy | About 0.2 seconds |
+| Items one `{{range}}` goes over | 1,000 |
+| Links in a Markdown message | 500 |
+| Buttons on an event | 5, each with a label of up to 75 characters and an `http` or `https` link of up to 3,000 |
+
+An event whose copy goes over a limit is refused, and nothing is sent. One that runs out of time is tried again, and refused if it is too slow three times.
 
 ### Email rules
 
@@ -171,7 +209,7 @@ A built-in can't be changed or deleted.
 ## Who can use it
 
 - **Viewer** and **Operator** read templates and their previews.
-- **Admin** and **Owner** also make, change and delete them.
+- **Admin** and **Owner** also make, change, test and delete them.
 
 ## Next steps
 
