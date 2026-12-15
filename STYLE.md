@@ -105,7 +105,7 @@ the images dropped in later by file name:
 | channel | A notification connection that receives the events addressed to it (Slack, webhook, email). |
 | SIEM | A notification connection that receives every event, narrowed by its SIEM filter (Splunk, Microsoft Sentinel, syslog). |
 | SIEM filter | What a SIEM is sent: a lowest severity, and the senders it skips. |
-| fallback receiver | A channel that gets the events that name no receiver, and word of a connection failing. |
+| default receiver | A channel that gets the events that name no receiver, and word of a connection failing. |
 | delivery log | The list of every event the notifications service received, and how each delivery went. |
 | dead letter | A delivery that ran out of retries or passed its deadline. It can be retried. |
 

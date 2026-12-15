@@ -169,7 +169,7 @@
                 "pages": [
                   "notifications/overview",
                   "notifications/connect",
-                  "notifications/fallback-receivers",
+                  "notifications/default-receivers",
                   "notifications/templates",
                   "notifications/delivery-log",
                   "notifications/delivery-settings"
@@ -397,6 +397,10 @@
     }
   },
   "redirects": [
+    {
+      "source": "/notifications/fallback-receivers",
+      "destination": "/notifications/default-receivers"
+    },
     {
       "source": "/api-reference/authentication",
       "destination": "/administer/service-accounts"

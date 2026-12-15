@@ -51,7 +51,7 @@ The service stops within seconds and starts again with the saved settings. Deliv
 
 ## Pausing
 
-A connection that keeps failing for **Pause after** hours, with at least **Failures in a row** failures, is paused. Its deliveries are held, and the [fallback receivers](/notifications/fallback-receivers) are told.
+A connection that keeps failing for **Pause after** hours, with at least **Failures in a row** failures, is paused. Its deliveries are held, and the [default receivers](/notifications/default-receivers) are told.
 
 The **Channels** tab of **Settings** > **Notifications** > **Channels** shows **Paused by the circuit breaker** and how many deliveries it holds. Fix the destination, then select **Resume**. The held deliveries are sent. Any past its event's deadline expires instead, and you can [retry it](/notifications/delivery-log#retry-dead-letters).
 
@@ -77,7 +77,7 @@ Only **Admin** and **Owner** see and change the delivery settings, restart the s
   <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">
     See retries, held deliveries and dead letters.
   </Card>
-  <Card title="Fallback receivers" icon="life-buoy" href="/notifications/fallback-receivers">
+  <Card title="Default receivers" icon="life-buoy" href="/notifications/default-receivers">
     Choose who hears when a connection is paused.
   </Card>
 </CardGroup>

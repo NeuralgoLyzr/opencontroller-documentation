@@ -13,9 +13,9 @@ Notifications tell your people and your systems when something needs them: a cal
 
 The **notifications service** does the delivering. It takes each event, writes a copy for every destination, and delivers it. A delivery that fails is tried again until it arrives or its deadline passes.
 
-{/* SCREENSHOT: notif-channels | full | Settings > Notifications > Channels on the Overview tab: the tabs Overview, Channels, SIEMs and Fallback, and the Overview card (Attached at https://notifications.example.com · delivering · last event 2 minutes ago, with the seven counts). */}
+{/* SCREENSHOT: notif-channels | full | Settings > Notifications > Channels on the Overview tab: the tabs Overview, Channels, SIEMs and Default receivers, and the Overview card (Attached at https://notifications.example.com · delivering · last event 2 minutes ago, with the seven counts). */}
 <Frame caption="Settings > Notifications > Channels">
-  <img src="/images/notifications/notif-channels.png" alt="The Channels page on its Overview tab, with the service's state and its counts, and tabs for the channels, SIEMs and fallback receivers." />
+  <img src="/images/notifications/notif-channels.png" alt="The Channels page on its Overview tab, with the service's state and its counts, and tabs for the channels, SIEMs and default receivers." />
 </Frame>
 
 ## How an event travels
@@ -35,7 +35,7 @@ flowchart LR
   P["OpenController (platform)"] --> S
   S["Notifications service<br/>renders, delivers, retries"] -->|"the channels an event names"| C["Channels<br/>Slack, webhook, email"]
   S -->|"every event, through each filter"| I["SIEMs<br/>Splunk, Sentinel, syslog"]
-  S -->|"events that name no one"| F["Fallback receivers"]
+  S -->|"events that name no one"| F["Default receivers"]
 ```
 
 The service renders each copy in the destination's own format, with a [template](/notifications/templates) or the event's own text. It records every event and every attempt in the [delivery log](/notifications/delivery-log).
@@ -56,7 +56,7 @@ The destinations are **connections**, made in **Integrations**. Each connection 
 | [Microsoft Sentinel](/integrations/notifications/sentinel) | SIEM | A Log Analytics workspace, through a data collection rule |
 | [Syslog](/integrations/notifications/syslog) | SIEM | A syslog server (QRadar, ArcSight and others), over TLS |
 
-An event that names no one goes to the [fallback receivers](/notifications/fallback-receivers), and so does word of a connection failing.
+An event that names no one goes to the [default receivers](/notifications/default-receivers), and so does word of a connection failing.
 
 ## What OpenController sends
 
@@ -83,7 +83,7 @@ Go to **Settings** > **Modules** > **Notifications**, and enter the **Base URL**
 ## Who can use it
 
 - **Viewer** and **Operator** see connections, templates, the delivery log and **Channels**.
-- **Admin** and **Owner** also make, change, test and remove connections; make and change templates; retry and resume deliveries; and change the fallback receivers, the delivery settings and the module.
+- **Admin** and **Owner** also make, change, test and remove connections; make and change templates; retry and resume deliveries; and see and change the default receivers, the delivery settings and the module.
 
 ## Next steps
 
@@ -91,7 +91,7 @@ Go to **Settings** > **Modules** > **Notifications**, and enter the **Base URL**
   <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
     Make the first connection, and send it a test.
   </Card>
-  <Card title="Fallback receivers" icon="life-buoy" href="/notifications/fallback-receivers">
+  <Card title="Default receivers" icon="life-buoy" href="/notifications/default-receivers">
     Choose who hears about events that name no one.
   </Card>
   <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">

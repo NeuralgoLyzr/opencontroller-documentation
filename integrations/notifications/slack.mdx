@@ -9,7 +9,7 @@ icon: "message-square"
 <Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
 
 A Slack connection posts to one Slack channel through a Slack app's **incoming webhook**. It is a **channel**: it
-receives the events addressed to it. As a [fallback receiver](/notifications/fallback-receivers), it also receives
+receives the events addressed to it. As a [default receiver](/notifications/default-receivers), it also receives
 the events addressed to no one. [Notifications](/notifications/overview) explains how events reach a connection.
 
 One connection posts to one channel. Make one connection for each channel.
@@ -100,7 +100,7 @@ a 4xx status (Slack refused it, see below), **server error (502)** (Slack could 
 Slack takes a burst of about 300 messages, then one a second. More are queued, not refused. If Slack fails or does not
 answer, the message is tried again, as the [delivery settings](/notifications/delivery-settings) say. If Slack refuses
 it, it is not tried again.
-What fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+What fails for good becomes a dead letter, and the default receivers are told. Fix the cause, then select
 **Retry dead letters** on the side card. See [Delivery log](/notifications/delivery-log).
 
 ## Troubleshooting
@@ -128,7 +128,7 @@ the app's **Incoming Webhooks**, or uninstall the app.
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Choose fallback receivers" icon="life-buoy" href="/notifications/fallback-receivers">
+  <Card title="Choose default receivers" icon="life-buoy" href="/notifications/default-receivers">
     Send events addressed to no one, and word of failing connections, to this channel.
   </Card>
   <Card title="Edit the templates" icon="file-text" href="/notifications/templates">

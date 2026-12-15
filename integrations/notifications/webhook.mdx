@@ -9,7 +9,7 @@ icon: "webhook"
 <Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
 
 A webhook connection sends each event to an endpoint of your own, as JSON in a `POST`. It is a **channel**: it
-receives the events addressed to it, and, as a [fallback receiver](/notifications/fallback-receivers), the events
+receives the events addressed to it, and, as a [default receiver](/notifications/default-receivers), the events
 addressed to no one.
 
 OpenController does not sign in to the endpoint. It **signs each delivery** with a signing secret you choose, following
@@ -133,7 +133,7 @@ other, with the type `notifications.test` and the subject *Test from opencontrol
 
 A 5xx, a 429, a redirect, or no answer in time is tried again, as the
 [delivery settings](/notifications/delivery-settings) say. A 4xx, or a 2xx that is not a success code, is not. What
-fails for good becomes a dead letter, and the fallback receivers are told. Fix the cause, then select
+fails for good becomes a dead letter, and the default receivers are told. Fix the cause, then select
 **Retry dead letters** on the side card. It sends them again with the same `webhook-id`, so the endpoint can drop copies it already
 took. See [Delivery log](/notifications/delivery-log).
 

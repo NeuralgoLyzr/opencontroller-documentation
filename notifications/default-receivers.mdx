@@ -1,0 +1,73 @@
+---
+title: "Default receivers"
+description: "Choose where events that name no receiver go, and who hears when a connection fails."
+icon: "life-buoy"
+---
+
+<Badge>Admin</Badge>
+
+<Note>Needs the **Notifications** module. See [Modules](/administer/modules).</Note>
+
+Most events name the channels they go to. The **default receivers** take the rest:
+
+- Events that name no receiver, at every severity. OpenController's own events never go here: they always say who they are for. See [What OpenController sends](/notifications/overview#what-opencontroller-sends).
+- Word of a connection failing, by its name: its dead letters, a pause, or it turning unhealthy.
+
+Word of a connection never goes to that connection. The first notice goes at once. More within the next 15 minutes are counted and sent as one. A delivery that expired raises no notice: look for it in the [delivery log](/notifications/delivery-log).
+
+SIEMs are not default receivers. They get every event their filter takes, whatever the default receivers are.
+
+## When none are set
+
+Left unset, the default receiver is the [default email connection](/integrations/notifications/email#the-default-email-connection). It sends to OpenController's recipients list, each person from their own lowest severity. The **Default receivers** tab of **Channels** marks it **Default connection**.
+
+With no default email connection, the tab says **None** until you make one the default in **Integrations**, or pick a channel here.
+
+An Admin sets the recipients list through the API, at `$OC/v1/notifications/recipients`; the console has no page for it.
+
+## Choose the default receivers
+
+<Steps>
+  <Step title="Open Channels">
+    Go to **Settings** > **Notifications** > **Channels**, and open the **Default receivers** tab.
+  </Step>
+  <Step title="Edit the default receivers">
+    Select **Edit**. The dialog lists every channel.
+
+    {/* SCREENSHOT: notif-default-receivers | crop | The Default receivers dialog: Security on-call (Slack) switched on, SMTP server (Email) switched on with the address secops@example.com and the team Security in its field, alerts webhook switched off; Use the default, Cancel and Save at the bottom. */}
+    <img className="w-[480px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/images/notifications/notif-default-receivers.png" alt="The dialog that picks the receivers, with two channels switched on and who the email one sends to." />
+  </Step>
+  <Step title="Switch on the channels to use">
+    Switch on each channel that should get them. For an email connection, also say who it sends to:
+    - Type an address, for example `secops@example.com`, and press **Enter**.
+    - Or type part of a name or an email, and pick a person or a team. The list offers the accounts in OpenController, the people your identity provider provisions, and your teams.
+
+    A team's email goes to the people in it when each event goes. Someone named twice gets one copy.
+  </Step>
+  <Step title="Save">
+    Select **Save**. A message says **Default receivers saved**.
+  </Step>
+</Steps>
+
+- The default email connection, switched on alone, needs no addresses: it sends to the recipients list.
+- **Use the default** goes back to the default email connection.
+- To have no default receivers, switch every channel off and select **Save**. Events that name no receiver then reach only the SIEMs, and no one hears when a channel fails.
+
+A default receiver that is off is skipped, as any receiver is. One removed since shows as **Deleted: skipped**.
+
+To set them through the API, send `PUT $OC/v1/notifications/default-receivers`. `default_receivers` is a list, each with a connection's `id` and, for email, its addresses in `to` and team ids in `teams`. `[]` sets none, and `null` goes back to the default.
+
+## Who can use it
+
+Only **Admin** and **Owner** see and change the default receivers.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect a channel or a SIEM" icon="plug" href="/notifications/connect">
+    Add a channel to use as a default receiver.
+  </Card>
+  <Card title="Delivery log" icon="scroll-text" href="/notifications/delivery-log">
+    Find unrouted events and send them to SIEMs.
+  </Card>
+</CardGroup>
