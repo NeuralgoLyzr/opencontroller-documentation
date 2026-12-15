@@ -1,6 +1,6 @@
 ---
 title: "Delivery settings"
-description: "Set how every connection's deliveries are retried, how long the log keeps events, and when a failing connection is paused."
+description: "Set how every connection's deliveries are retried, how long the log keeps events, when a failing connection is paused, and how bursts are summarized."
 icon: "sliders-horizontal"
 ---
 
@@ -10,7 +10,7 @@ icon: "sliders-horizontal"
 
 Delivery settings decide how the notifications service sends to every connection: how often it tries again, how long it waits, and when it gives up on a connection for a while. One set applies to all connections.
 
-Go to **Settings** > **Modules** > **Notifications**. The **Delivery** tab holds how deliveries are retried. The **Log and pausing** tab holds how long the log keeps events and when a connection is paused.
+Go to **Settings** > **Modules** > **Notifications**. The **Delivery** tab holds how deliveries are retried. The **Log and pausing** tab holds how long the log keeps events, when a connection is paused, and how bursts are summarized.
 
 {/* SCREENSHOT: notif-delivery-settings | crop | Settings > Modules > Notifications on the Delivery tab, at the defaults: the tabs Connection, Delivery and Log and pausing, then Retries 10, First retry after 90, Wait for a receiver 30, the schedule line, and Success codes 200, 201, 202, 204. */}
 <Frame caption="The Delivery tab">
@@ -29,9 +29,21 @@ Go to **Settings** > **Modules** > **Notifications**. The **Delivery** tab holds
 | **Pause after** | 120 hours | How long a connection fails before it is paused, 0 to 8760 hours. 0 never pauses. |
 | **Failures in a row** | 10 | The fewest failures in a row before a connection is paused, 1 to 1000. |
 
-Under the first three, the tab says when a failing delivery is tried again, and when it is given up. With the defaults, it is given up about 1.1 days after the first attempt.
+Under **Retries**, **First retry after** and **Wait for a receiver**, the tab says when a failing delivery is tried again, and when it is given up. With the defaults, it is given up about 1.1 days after the first attempt.
 
 Any other 2xx or 4xx answer than the success codes is not tried again. A 429 or 5xx is.
+
+### Summaries
+
+On the **Log and pausing** tab, **Summaries** sets how bursts of events are sent as one message. See [Summaries](/notifications/overview#summaries). Windows and waits are in minutes.
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Default window** | 5 minutes | How long events are held for one summary, when their sender gives no time. |
+| **Shortest window** | 1 minute | The shortest time a sender may ask for, 1 to 1440. |
+| **Longest window** | 1440 minutes (a day) | The longest time a sender may ask for, 1 to 1440. |
+| **Longest first wait** | 10 minutes | The longest a sender may hold the first event of a burst, 0 to 60. 0 sends it at once. |
+| **Items listed** | 50 | The most events a summary lists, 1 to 50. The rest show as **and** *n* **more**. |
 
 ## Change them
 
@@ -40,10 +52,10 @@ Any other 2xx or 4xx answer than the success codes is not tried again. A 429 or 
     Change the values on the **Delivery** or **Log and pausing** tab.
   </Step>
   <Step title="Save">
-    Select **Save**. A message says **Delivery settings saved**. Every connection has the first four within seconds. While they are on their way, the tab says **Reaching** *n* **connections…**.
+    Select **Save**. A message says **Delivery settings saved**. Most take effect within seconds. While they are on their way to the connections, the tab says **Reaching** *n* **connections…**.
   </Step>
   <Step title="Restart the service, if asked">
-    **Keep the log**, **Pause after** and **Failures in a row**, on the **Log and pausing** tab, take effect only after a restart. The tab says **Saved, not running yet** and names them. Select **Restart the service**, then **Restart**.
+    **Keep the log**, **Pause after** and **Failures in a row**, on the **Log and pausing** tab, take effect only after a restart. The tab says **Restart needed**, and under its settings **Saved, not running yet** and their names. Select **Restart the service**, then **Restart**.
   </Step>
 </Steps>
 

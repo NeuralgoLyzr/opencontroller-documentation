@@ -62,6 +62,10 @@ An event that names no receiver goes to the [default receivers](/notifications/d
 
 OpenController sends its own events with the [built-in templates](/notifications/templates#built-in-templates), and emails each one to the people it names. An event that names no one goes to OpenController's recipients list, each person from their own lowest severity. So does one whose people have no email address, for example a member who has left.
 
+### Spend signals
+
+Each time spend is read, OpenController sends an event for every [spend signal](/discover/people-and-spend#what-needs-a-look) that opened, became more severe or resolved. For example, an asset is spending and no one registered it, or a connection reached its monthly limit. It names no one, so it goes to the recipients list.
+
 ### Governance notices
 
 Use cases send notices as they move through governance:
@@ -74,6 +78,21 @@ Use cases send notices as they move through governance:
 - A reminder expires after 24 hours, when the next one is due.
 
 To send governance notices to Slack or a webhook too, go to **Settings** > **Governance** and pick the connections under **Also send governance notices to**. Email and SIEM connections are not offered there: email goes to the people a notice names, and SIEMs already get every event their filter lets through.
+
+## Summaries
+
+A sender can ask that a burst of its events arrive as one message. Email and Slack then work like this, for each address and each channel:
+
+- The first event goes at once.
+- The rest are held, and sent as one **summary** when the window ends: 5 minutes by default. A window that held only one event sends it as itself.
+- A critical event is never held. What was held before it is sent first.
+- A held event never waits past its deadline.
+
+A summary lists up to 50 events, then **and** *n* **more**. An email too big for Gmail to show whole is sent as several. Webhooks and SIEMs are never held: they get every event at once.
+
+OpenController asks for summaries of its spend signals, and of three governance notices: a step that waits for a signature, a step signed, and a questionnaire assigned.
+
+The [delivery log](/notifications/delivery-log) shows what is held, when it is due and the summary it was sent in. To change the window and the other limits, see [Delivery settings](/notifications/delivery-settings#summaries).
 
 ## Attach the module
 
