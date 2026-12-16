@@ -36,13 +36,16 @@ RUN elsewhere=$(find /out -type f \( -name '*.html' -o -name '*.txt' -o -name '*
 # mail-proxy flaws disclosed on 2026-11-18 (CVE-2026-123007, CVE-2026-123633
 # and others); 1.30.9 those of 2026-12-09 (CVE-2026-137663, CVE-2026-141128,
 # -141132, -141133, -141135, -141138), on Alpine packages past the openssl,
-# libxml2 and busybox fixes the 1.30.8 image lacks.
+# libxml2 and busybox fixes the 1.30.8 image lacks. apk upgrade adds the
+# Alpine fixes published after the image was built (busybox,
+# CVE-2026-140044), as the console's image does.
 # The unprivileged image has no build of it yet, so the official one is
 # made unprivileged here as that image does it: no user directive, the
 # pid and temp files under /tmp, its config writable by the nginx user
 # (uid 101) for the start-up scripts, and that uid to run as.
 FROM nginx:1.30.9-alpine@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5
-RUN sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
+RUN apk upgrade --no-cache \
+    && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
     && printf '%s\n' 'client_body_temp_path /tmp/client_temp;' 'proxy_temp_path /tmp/proxy_temp;' \
          'fastcgi_temp_path /tmp/fastcgi_temp;' 'uwsgi_temp_path /tmp/uwsgi_temp;' 'scgi_temp_path /tmp/scgi_temp;' \
          > /etc/nginx/conf.d/00-unprivileged.conf \
