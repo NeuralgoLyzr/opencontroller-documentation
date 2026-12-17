@@ -38,7 +38,8 @@ RUN elsewhere=$(find /out -type f \( -name '*.html' -o -name '*.txt' -o -name '*
 # -141132, -141133, -141135, -141138), on Alpine packages past the openssl,
 # libxml2 and busybox fixes the 1.30.8 image lacks. apk upgrade adds the
 # Alpine fixes published after the image was built (busybox,
-# CVE-2026-140044), as the console's image does.
+# CVE-2026-140044 and CVE-2026-38754), as the console's image does. CI
+# builds without a cache, so each build takes the fixes out at that time.
 # The unprivileged image has no build of it yet, so the official one is
 # made unprivileged here as that image does it: no user directive, the
 # pid and temp files under /tmp, its config writable by the nginx user
