@@ -180,6 +180,15 @@ If OpenController moves, for example to another cluster, the role no longer trus
 **Trust update needed**, and scans of that account fail. Select **Trust update needed**, deploy the stack again with
 the new principal it shows (the external ID stays the same), then select **Verify**.
 
+## Change the integration
+
+On **Integrations**, select **Edit** on the row to change the **Read role ARN**, the **External ID** or the
+**Regions**, then select **Save and verify**.
+
+- **Read role ARN** must be a role in the same account. To read another account, connect it as a new integration.
+- **External ID** must match the read role's trust policy. Change it there too, or the role cannot be assumed.
+- **Regions** left empty reads every region the account has enabled.
+
 ## Remove the integration
 
 Removing it stops scans of the account; what was discovered stays until later scans retire it. The roles in AWS are not

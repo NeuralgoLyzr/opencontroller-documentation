@@ -251,16 +251,20 @@ header values.
 
 - **What it reads:** the row shows **Reads: Copilot only**. Select **Change** to turn **Repositories' custom agents**
   or **Installed apps** on or off. Turned off, what an earlier scan found stays, and is no longer read.
-- **The key:** when the app's key is deleted or the app uninstalled, the row shows the integration cannot sign in,
-  with **Update the private key** (or **Update the token**). Generate a new key on the app's page, paste it there, then
-  delete the old key on GitHub.
+- **The key:** generate a new key on the app's settings page. On **Integrations**, select **Edit** on the row, paste
+  the whole `.pem` file in **New private key**, and select **Save and verify**. Then delete the old key on GitHub. For
+  a token, paste the new one in **New personal access token**.
+- **Another app:** in **Edit**, change **Client ID** and give the new app's key in **New private key** in the same
+  save. The app must be installed on the same organization.
+- **When it cannot sign in** (the key was deleted, or the app uninstalled), **Integrations** shows **Update the
+  private key** (or **Update the token**). It opens **Edit** at the key.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
 | *The GitHub App … is not installed on organization …* | Install the app on the organization. Check that **Organization** is the login (as in `github.com/your-org`), not the display name. To change it, remove the integration and connect again. |
-| *The GitHub App refused its own key* | The client ID is not the app's, or the key was deleted. Generate a new key and select **Update the private key**. |
+| *The GitHub App refused its own key* | The client ID is not the app's, or the key was deleted. Generate a new key and give it in **Edit** (**New private key**). |
 | **Copilot cloud agent** or **Copilot bill** refused (HTTP 403) | The permission is set under **Repository permissions**, or the organization has not accepted the new permissions. See steps 1 and 3. |
 | **Organization custom agents:** none | The app lacks **Contents**, or neither repository has an `agents` directory. |
 | **Copilot usage metrics** off | Turn on the **Copilot usage metrics** policy. |

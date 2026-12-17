@@ -468,7 +468,20 @@ runs as, stay as they are, because other agents may use them.
   **Generate a new key**, then upload the new certificate to the app in place of the old one. The integration signs in
   with the new key at once, so upload it straight away.
 - **The app's own keys:** a consumer secret does not expire by itself. When you replace it in Salesforce, give the
-  integration the new one.
+  integration the new one: select **Edit** on the row, paste it in **New consumer secret**, and select **Save and
+  verify**.
+
+## Change how it signs in
+
+On **Integrations**, select **Edit** on the row, then:
+
+- **Another way:** under **Sign in**, choose **With a key made here (recommended)** and give the **Username** it signs
+  in as, or **With the app's own keys** and give the **Consumer secret**. Select **Save and verify**. **Setup** then
+  shows the step to take in Salesforce. What was stored for the other way is replaced.
+- **Another app:** change **Consumer key**. Signing in with the app's own keys, give its secret in **New consumer
+  secret** in the same save. Signing in with a key made here, upload this integration's certificate to the new app,
+  as **Setup** shows.
+- **Another user:** change **Username**. Pre-authorize the new user on the app first, as **Setup** shows.
 
 ## Permissions it uses
 

@@ -219,6 +219,19 @@ A separate guardrail credential, not this integration's service account: a **Pro
 `us-central1`) and a **Service account key** whose account holds **Model Armor User** (and **Model Armor Viewer**, to
 list templates). See [Cloud guardrails](/secure/guardrails/cloud-providers).
 
+## Change the integration
+
+On **Integrations**, select **Edit** on the row, change what you need, and select **Save and verify**.
+
+- **How opencontroller signs in:** choose another [method](#choose-how-opencontroller-signs-in). Federation takes
+  the **Credential configuration or provider**. A key takes the **Service account key**. This opencontroller's own
+  credentials take nothing. Another method needs a step in Google Cloud first: if the integration cannot sign in
+  after the save, **Setup** opens with that step.
+- **A new key:** paste the new JSON key file in **New service account key**, then delete the old key in Google
+  Cloud.
+- **Scope** and **Locations:** another project, folder or organization, or other regions. A new scope needs the role
+  granted there first: **Setup** shows how.
+
 ## Remove the integration
 
 Removing it stops scans; what was discovered stays until later scans retire it. Then remove the access in Google Cloud:

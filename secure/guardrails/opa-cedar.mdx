@@ -150,7 +150,7 @@ Cedar rules, and OPA with **Tool input** ticked, run when a model asks for a too
 
 - **In an app**, at the `pre_tool` hook of `POST /v2/guardrails/inference`. See [Use a guardrail anywhere](/secure/guardrails/use-anywhere).
 - **In Claude Code**, on each `PreToolUse` event. A blocked call does not run.
-- **In the LLM gateway**, when a model's answer asks for a tool. The gateway blocks that answer; it does not run the tool, which the app does. Streamed answers are not checked.
+- **In the LLM gateway**, when a model's answer asks for a tool. The gateway blocks that answer; it does not run the tool, which the app does. In a streamed answer, the tool call waits until the whole answer is judged, then arrives whole or not at all.
 
 ## Check it worked
 

@@ -39,12 +39,13 @@ The same refusal is in **Traffic** > **Requests**: select the call to see its st
 | `403` `llm_policy_denied` | An [LLM policy](/llm-gateway/protect/llm-policies) does not allow this call | Ask an admin which policy applies |
 | `401` `identity_token_required` | The key requires a sign-in token | Send it as `Authorization: Bearer <token>` |
 | `403` `identity_group_not_allowed` | The token is valid, but you are in none of the key's [Allowed groups](/llm-gateway/access-and-spend/callers-sign-in#allow-only-some-groups) | Ask an admin to add you to an allowed group, then get a new token |
+| `502` `upstream_credentials_exhausted` | The provider refused every one of its keys the call could use: expired, revoked or out of credit. Your own key is fine. | Ask an admin to replace the provider's keys. See [Retries and fallbacks](/llm-gateway/connect-models/keys-retries-fallbacks). |
 
 
 ## Retry or not
 
 | Errors | Retry? |
 |---|---|
-| `401`, `402`, `403`, `446` | No. The same call fails again until something changes. |
+| `401`, `402`, `403`, `446`, `502` `upstream_credentials_exhausted` | No. The same call fails again until something changes. |
 | `429` | Yes, after a pause. |
 | `500`, `502`, `503`, `504` | Yes, with backoff. Rekori may already have retried; see [Retries and fallbacks](/llm-gateway/connect-models/keys-retries-fallbacks). |

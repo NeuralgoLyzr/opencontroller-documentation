@@ -49,7 +49,10 @@ caller disconnects, or the provider times out) is still logged, as an error.
 | After pieces have been sent | The stream ends with an error. Nothing can be retried, because the caller already has part of the answer. |
 | The provider stops sending | Rekori ends the stream when no piece arrives for 120 seconds |
 
-<Warning>
-[Content rules](/llm-gateway/protect/content-rules) check a streamed **prompt** like any other, but they do not check a streamed
-**answer**. If answers must be checked, call without streaming.
-</Warning>
+## Content rules on a streamed answer
+
+[Content rules](/llm-gateway/protect/content-rules) check a streamed answer as they check any other. Under keyword,
+most regex and card, social security and phone number rules, the answer still streams, a few characters behind the
+model. Under a rule that judges whole answers, such as a guardrail from OpenController, the answer arrives at once when
+the model finishes. Tool calls always arrive whole. A block ends the stream with a `446` error as its last event.
+See [Streamed answers](/llm-gateway/protect/content-rules#streamed-answers).

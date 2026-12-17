@@ -87,6 +87,10 @@ A call to a provider your LLM policy denies gets `403` `llm_policy_denied` with 
 </Frame>
 
 <Warning>
-- Content rules on answers don't check streamed answers. Prompts are always checked.
-- A virtual key with **Skip content rules** on is never checked. Review which keys have it.
+A virtual key with **Skip content rules** on is never checked. Review which keys have it.
 </Warning>
+
+<Note>
+Rules on answers check streamed answers too. Under some rules, such as the email detector, a streamed answer arrives
+whole when the model finishes. See [Streamed answers](/llm-gateway/protect/content-rules#streamed-answers).
+</Note>

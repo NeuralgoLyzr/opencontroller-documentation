@@ -18,27 +18,34 @@ provider's keys:
 
 ## Retries
 
-Retries are **off by default**: **Max Retries** is `0`, so a failed call fails at once. Set it under **Edit Provider
-Config** > **Network**.
+Retries are **off by default**: **Max Retries** is `0`, so a failed call fails at once. One exception: when the
+provider refuses a key's credentials, Rekori moves to another key even with no retry left. Set **Max Retries** under
+**Edit Provider Config** > **Network**.
 
 {/* SCREENSHOT: provider-network | crop | OpenAI Provider configuration, Network tab: Timeout 300, Stream Idle Timeout 120, Max Retries 0, backoff 500 / 5000. */}
 <img className="w-[460px] mx-auto rounded-xl border border-gray-200 dark:border-gray-700" src="/llm-gateway/images/connect-models/provider-network.png" alt="The Network tab of a provider's configuration with Timeout, Stream Idle Timeout, Max Retries and backoff fields." />
 
-With retries on, what Rekori does depends on the error:
+What Rekori does depends on the error:
 
-| The provider answers | Rekori retries | With |
+| The provider answers | Rekori tries again | With |
 |---|---|---|
-| `429`, or a rate-limit message | Yes | **Another key**. The key is skipped for the rest of this call. When every key has hit a limit, it starts over. |
-| `401`, `402`, `403` | Yes | **Another key**. The key is never tried again in this call. |
-| `500`, `502`, `503`, `504`, `529`, or a network error | Yes | **The same key**. The fault is the provider's, not the key's. |
+| `401`, `402`, `403` | Yes, whatever **Max Retries** says. Moving off a refused key does not use a retry. | **Another key**, at once. The key is never tried again in this call. |
+| `429`, or a rate-limit message | Yes, while retries are left | **Another key**. The key is skipped for the rest of this call. When every key has hit a limit, it starts over. |
+| `500`, `502`, `503`, `504`, `529`, or a network error | Yes, while retries are left | **The same key**. The fault is the provider's, not the key's. |
 | Any other error | No | |
 
-Rekori waits between tries, starting at **Initial Backoff (ms)** and doubling up to **Max Backoff (ms)**, with
-some jitter. When every key was refused for its credentials, the call ends with `502`
+So with the default **Max Retries** of `0`, an expired or revoked key does not fail the call while the provider has
+a working key: every call reaches it.
+
+Rekori waits between retries, starting at **Initial Backoff (ms)** and doubling up to **Max Backoff (ms)**, with
+some jitter. It does not wait after a `401`, `402` or `403`, because waiting does not make a key work again. When
+every key the call may use was refused for its credentials, the call ends with `502`
 `upstream_credentials_exhausted`.
 
 <Note>
-Key rotation on failure only happens with **Max Retries** above `0`. With the default, one failing key fails the call.
+A call that can use only one key has no other key to move to: a provider with one key, a call that stays on its
+session's key, or a key chosen by its ID or name. If that key is refused, the call ends with the provider's own
+`401`, `402` or `403`, or with `502` `upstream_credentials_exhausted` when a retry was left.
 </Note>
 
 ## Fallbacks

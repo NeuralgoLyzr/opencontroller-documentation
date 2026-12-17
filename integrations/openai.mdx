@@ -325,15 +325,17 @@ server's address without credentials.
 
 ## Change the key
 
-When the connection cannot sign in, the **Integrations** page shows **Update the key**. Create a new Admin key at
-platform.openai.com (**Settings** > **Organization** > **Admin keys**), paste it there, then delete the old one there.
-The new key is verified at once.
+Create a new Admin key at platform.openai.com (**Settings** > **Organization** > **Admin keys**). On
+**Integrations**, select **Edit** on the row, paste it in **New Admin key**, and select **Save and verify**. Then
+delete the old key at platform.openai.com.
+
+When the connection cannot sign in, **Integrations** shows **Update the key**. It opens **Edit** at the key.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
-| Sign-in refused (HTTP 401) | The key is wrong or revoked. Create a new one and select **Update the key**. |
+| Sign-in refused (HTTP 401) | The key is wrong or revoked. Create a new one and give it in **Edit** (**New Admin key**). |
 | Sign-in refused (HTTP 403) | The key is not an Admin key. |
 | The Admin key belongs to another organization | Use a key of the organization the integration names, or fix the **Organization ID**. |
 | No **Admin keys** in Settings | You are not an organization owner. |
