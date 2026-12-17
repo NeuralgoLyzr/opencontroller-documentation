@@ -56,14 +56,40 @@ A blocked call gets status `446`, with the reason in `error.type`:
 A block is never retried or sent to a fallback. Every block and redaction is listed in
 [Policy Blocks](/llm-gateway/protect/policy-blocks-and-alerts), with the rule and what was detected, never the content itself.
 
+A blocked answer is still billed: the tokens the provider used are charged to the virtual key's budget and rate
+limits. A block in the middle of a stream is charged what the provider had counted by then.
+
+## Streamed answers
+
+Rules on **output (response)** check a streamed answer the same way they check the answer to a call that is not
+streamed. Rekori holds the answer back until the rules have judged it. Prompts are checked before the model is
+called, streamed or not.
+
+- **Answer text keeps streaming** when every output rule that applies is a **keyword list**, a **regex** whose matches
+  have a longest length, or **PII detectors** limited to card numbers, social security numbers and phone numbers.
+  Rekori holds back only the last few characters, so the text arrives already checked and masked.
+- **Answer text arrives at the end** under any other output rule: **as the guardrail decides**, an **external
+  provider**, the email or API key detector, or a regex with `*`, `+`, an open repeat such as `{2,}`, `^` or `$`.
+  These rules judge whole answers, so the text is sent at once when the model finishes.
+- **Tool calls always wait** for the whole answer to be judged, under any rule. They then arrive whole, redacted, or
+  not at all.
+- **A block ends the stream** with the `446` error as its last event, or as the HTTP response if nothing was sent
+  yet. The caller keeps the text sent before the match, and nothing after it is sent.
+
+If an attempt fails before the model finishes, what was held is dropped. A retry or fallback is judged on its own
+answer.
+
 ## Limits to know
 
 <Warning>
-- **Streamed answers are not checked.** Rules on **output (response)** check answers to non-streamed calls only.
-  Prompts are always checked, streamed or not.
-- **A key can skip all rules.** A virtual key with **Skip content rules** on is never checked. Keep it for a guardrail
-  service that itself calls a model through Rekori.
+**A key can skip all rules.** A virtual key with **Skip content rules** on is never checked. Keep it for a guardrail
+service that itself calls a model through Rekori.
 </Warning>
+
+<Note>
+A streamed answer blocked part way is judged on the text so far. With two block rules, its `446` can name a different
+rule than the same answer would without streaming. The answer is blocked either way.
+</Note>
 
 <Note>
 When you create rules through the API, stages are `request` and `response`. Any other value is stored without an
