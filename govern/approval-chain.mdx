@@ -1,0 +1,125 @@
+---
+title: "Approval chain"
+description: "Who signs a use case after its answers are accepted, what each signature means, and what happens when a signer sends it back."
+sidebarTitle: "Approval chain"
+icon: "signature"
+---
+
+<Badge>Anyone signed in</Badge>
+
+The **approval chain** is the list of steps that sign a use case after every questionnaire is accepted. When the last step signs, the use case is **Approved** and its assets are registered. This is the **final approval**.
+
+The chain exists so that the right people agree, in order, before an AI system is approved: the governance team checks the answers, the team that runs it agrees, and anyone else your organization names signs too.
+
+## The steps
+
+| Step | Who signs | Signs again after a change |
+|---|---|---|
+| **Governance team** | Any member of the governance team. Always first. | Always |
+| **Team approval** | A use case approver in the use case's team. Always second. | As set |
+| Your own steps, up to 20 | **The sponsor**: the use case's sponsor person, or an approver in the sponsor team. **A team**: an approver in that team. **A person**: that person. | As set |
+
+A use case approver is a person with **governance:approve**: the **use-case-approver** role, or **Operator** and up.
+
+<Warning>Some people never sign a use case, even if a step names them: its owner, the person who started it, its person assignees, and anyone who answered in its newest versions. Their answers are what the signers check.</Warning>
+
+One person's signature covers the later steps that are also theirs. They sign once.
+
+### Set the chain
+
+<Badge>Admin</Badge>
+
+Go to **Settings** > **Governance**.
+
+- **Governance team**: the team that gives the final approval and reviews the sections given to it. Until one is set, use cases in review wait.
+- **Finance team**: the team that sees every cost center and what it spends.
+- **Approval chain**: the steps. **Governance team** and **Team approval** are fixed. Select **Add a step**, name it, and choose **The sponsor**, **A team** or **A person**. Turn on the switch beside a step (it then reads **Signs again**) for a step that must sign after every change.
+
+{/* SCREENSHOT: approval-chain-settings | crop | Settings > Governance: Governance team and Finance team set, and the Approval chain with the two fixed steps and one sponsor step with Signs again on. */}
+
+A use case copies the chain when its start is approved. A later change to the settings does not change a use case already in review.
+
+## Sign a use case
+
+When every questionnaire is accepted, the governance team gets an email, and the use case shows under **To approve** in their [My tasks](/govern/my-tasks). Its **Overview** tab becomes **Final approval** and lists each step with its state.
+
+<Steps>
+  <Step title="Open the use case">
+    From the email or **To approve**. The bar at the bottom says **Final approval, step** *n* **of** *m* and the step's name. If you cannot sign, it says why.
+  </Step>
+  <Step title="Approve">
+    Select **Approve…**. Add a **Note** if you want: it is kept with your signature in the approval log.
+    - The governance team's first signature: select **Approve and pass on**. The answers as they are now are what every later step signs.
+    - A later step: select **Approve**.
+  </Step>
+</Steps>
+
+{/* SCREENSHOT: final-approval | full | A use case on its Final approval tab: the chain with Governance team signed and Team approval waiting, and the bar with Send back… and Approve…. Emails blurred. */}
+
+Each next signer gets an email. When the last step signs:
+
+- The use case is **Approved**, and the owner gets an email.
+- The approval log gets an **Approval** entry (the first one reads **First approval**). It names the version of each questionnaire, every signature, and each asset as it was reviewed.
+- Those versions are **frozen**: they never change again. A later change goes into a new version.
+- The registry registers the use case's assets. See [Registry](/govern/registry).
+
+### Replace a signer
+
+<Badge>Governance team</Badge>
+
+When the signer of a waiting sponsor step or person step cannot sign, select **Replace signer**. Fill in the new person's email and a **Reason**. The new signer must be a known person who is allowed to sign. **Team approval** cannot be replaced.
+
+## Send back during the final approval
+
+The governance team, or the signer of the step that waits, can select **Send back…**. Pick the questionnaires to fix (every section, or **Pick questions**), or **Its own fields: the purpose, owner, sponsor or cost center**. Write a **Note**. It is required.
+
+- The use case is **Changes asked**, and its signatures are removed.
+- A frozen questionnaire gets a new version to fix. Only the named sections lose their accept.
+- The owner and the assignees of what you picked get an email.
+- The **Changes asked** panel on the use case says what is left to fix.
+
+When nothing named is left to fix, the use case is **In review** again, and the chain signs again from step 1.
+
+## After approval
+
+An approved use case stays approved until something changes.
+
+| What changes | What happens |
+|---|---|
+| An asset changes in a way that matters | A new version of its questionnaires. The use case is **In review**. Only the governance team and the steps with **Signs again** sign. See [When an asset changes](/govern/use-cases#when-an-asset-changes). |
+| An asset is added | Its questionnaires are asked. Every step signs again. |
+| The governance team asks for a new review | Each questionnaire named gets a new version. The use case is **In review**. |
+| The owner, purpose, cost center or sponsor is edited | A log entry. No review. |
+| The team changes | A log entry. The **Team approval** signature is removed. |
+| An asset is removed | A log entry. No review. |
+| The use case is closed | **Closed**. Its assets are released. |
+
+<Note>The console has no button to ask for a new review. The governance team asks through the API (`POST /v1/governance/use-cases/{use_case_id}/review`) with a reason and the questionnaires to review.</Note>
+
+## The approval log
+
+The **Approval log** tab is the use case's record. Entries are only added, never changed.
+
+| Entry | When |
+|---|---|
+| **First approval**, **Approval** | The last step signed. |
+| **Changed** | The owner, purpose, cost center or sponsor changed. |
+| **Team changed** | The governance team changed the team. |
+| **Signer replaced** | The governance team replaced a signer. |
+| **Asset joined** | An asset was added after the start. |
+| **Asset left** | An asset was removed. |
+| **Asset made again** | An asset was deleted and created again in its cloud. |
+| **Blocked before registration** | An Admin blocked an asset before it was registered. |
+| **Start declined** | The start was declined. |
+| **Closed** | The use case was closed. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Registry" icon="book-marked" href="/govern/registry">
+    What an approval registers.
+  </Card>
+  <Card title="Approval flows" icon="workflow" href="/govern/approval-flows">
+    Each person's part, start to end.
+  </Card>
+</CardGroup>

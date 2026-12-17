@@ -13,7 +13,7 @@ These settings decide how [Ask Ctrl](/get-started/ask-ctrl) answers everyone in 
 
 Go to **Settings** > **Ask Ctrl**. The line under the title says whether Ask Ctrl is answering, for example **Answering, with `anthropic/claude-sonnet-5-5` through your LLM gateway**. When it is not answering, the line says why.
 
-{/* SCREENSHOT: ask-ctrl-settings | crop | Settings > Ask Ctrl with nothing changed: "Answering, with anthropic/claude-sonnet-5-5 through your LLM gateway"; Gateway: Your LLM gateway; Model: anthropic, claude-sonnet-5-5; Thinking: Medium; Thinking shown: Automatic; Steps per answer: 12; Keep conversations: 90 days. Each reads "The server's configuration." Crop to the form. */}
+{/* SCREENSHOT: ask-ctrl-settings | crop | Settings > Ask Ctrl with nothing changed: "Answering, with anthropic/claude-sonnet-5-5 through your LLM gateway"; Gateway: Your LLM gateway; Model: anthropic, claude-sonnet-5-5; Thinking: Medium; Thinking shown: Automatic; Steps per answer: 30; Keep conversations: 90 days. Each reads "The server's configuration." Crop to the form. */}
 <Frame caption="Settings > Ask Ctrl">
   <img src="/images/settings/ask-ctrl-settings.png" alt="The Ask Ctrl settings: the gateway, the model, thinking, thinking shown, steps per answer and how long conversations are kept." />
 </Frame>
@@ -39,7 +39,7 @@ Under each setting, **The server's configuration.** means the setting follows th
 | **Model** | The model Ask Ctrl thinks with. Ask Ctrl calls tools, so choose a model made for that. | `anthropic/claude-sonnet-5-5` |
 | **Thinking** | How much Ask Ctrl thinks before it answers: **None**, **Minimal**, **Low**, **Medium**, **High** or **Extra high**. More is slower, and costs more. A model that takes no such setting is asked without one (see [Thinking](#thinking)). | **Medium** |
 | **Thinking shown** | How much of that thinking people see under each answer: **Hidden**, **Automatic** (as much as the model gives), **Brief** or **Detailed**. | **Automatic** |
-| **Steps per answer** | How many round trips with the model one answer may take, from 1 to 30. Each look-up or change is one. | 12 |
+| **Steps per answer** | How many round trips with the model one answer may take, from 1 to 30. Each look-up or change is one. | 30 |
 | **Keep conversations** | How many days a conversation is kept after its last answer, from 0 to 3650. **0** keeps none. | 90 days |
 
 Whoever runs your OpenController may have configured other defaults. The page shows the values in use.
@@ -145,7 +145,7 @@ Whoever runs your OpenController sets each default in its configuration. A setti
 | **Model** | `DISCOVERY_CHAT_MODEL` | `anthropic/claude-sonnet-5-5` |
 | **Thinking** | `ASK_CTRL_REASONING_EFFORT`: `none`, `minimal`, `low`, `medium`, `high` or `xhigh` | `medium` |
 | **Thinking shown** | `ASK_CTRL_REASONING_SUMMARY`: `none` (Hidden), `auto` (Automatic), `concise` (Brief) or `detailed` (Detailed) | `auto` |
-| **Steps per answer** | `ASK_CTRL_MAX_TURNS` | `12` |
+| **Steps per answer** | `ASK_CTRL_MAX_TURNS` | `30` |
 | **Keep conversations** | `ASK_CTRL_HISTORY_DAYS` | `90` |
 | **Agents may connect** ([MCP server](/administer/mcp-server)) | `ASK_CTRL_MCP` | `true` |
 

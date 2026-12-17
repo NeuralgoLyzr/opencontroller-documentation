@@ -19,7 +19,7 @@ import { Diagram } from '/snippets/diagrams.mdx'
     </Tab>
     <Tab title="Govern">
       <Diagram name="states" alt="An asset moves from shadow to awaiting approval to registered, and back" />
-      Someone registers an agent and names an owner. An approver registers or rejects it, under a policy that says which kinds must be registered and whether approvals need separation of duties. [Registry](/govern/registry), [Approvals](/govern/approvals) and [Policies](/govern/policies).
+      Each AI system your organization runs is a use case: its purpose, owner, team, cost center and assets. Its questionnaires are answered and reviewed, then an approval chain signs it, and the last signature registers its assets. The registry policy says which kinds of asset must be registered. [Use cases](/govern/use-cases), [Registry](/govern/registry) and [Policies](/govern/policies).
     </Tab>
     <Tab title="Control">
       <Diagram name="credentials" alt="A read credential for discovery, a separate control credential for changes" />
@@ -48,7 +48,7 @@ You work in **the console**, the OpenController web app. Each organization has i
 |---|---|
 | A security or platform admin | Connect clouds, find all AI in use, set policies, guardrails, single sign-on and roles. |
 | An AI or platform engineer | Put agents behind the LLM gateway, give them keys and budgets, try guardrails, send traces. |
-| A reviewer or auditor | Read the inventory, findings, approvals and the audit log. |
+| A reviewer or auditor | Read the inventory, findings, use cases and their approval logs, and the audit log. |
 | A developer | Call the same features through the API. |
 
 What you can see and change depends on your role: **Viewer**, **Operator**, **Admin** or **Owner**. See [Roles and permissions](/get-started/roles).
@@ -65,8 +65,8 @@ What you can see and change depends on your role: **Viewer**, **Operator**, **Ad
   <Card title="Discover AI" icon="search" href="/discover/connect-accounts">
     Connect AWS, Microsoft, Google Cloud, Databricks, Anthropic, OpenAI, Snowflake, GitHub, Cloudera and Salesforce, and scan them. See every AI asset in **AI Inventory**, the people who use AI, and **Shadow AI**.
   </Card>
-  <Card title="Govern agents" icon="clipboard-check" href="/govern/registry">
-    Register agents with an owner and a purpose, approve them in **Approvals**, and keep them in the **Registry**.
+  <Card title="Govern agents" icon="clipboard-check" href="/govern/use-cases">
+    Describe each AI system as a use case, get it approved, and find its assets in the **Registry**.
   </Card>
   <Card title="Secure AI traffic" icon="shield-half" href="/llm-gateway/overview">
     Send model calls through the **LLM Gateway** with virtual keys, budgets and **Guardrails** that block or redact, and see who trips them.

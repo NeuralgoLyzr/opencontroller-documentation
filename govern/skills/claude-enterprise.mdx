@@ -57,7 +57,13 @@ A skill a member keeps in claude.ai can come into the library, and then go to ev
 
 Its files come from a copy a machine collected, or else they are downloaded through Claude Enterprise. Claude records the download in its Compliance activity feed. A skill written in claude.ai's skill editor alone cannot be downloaded: the dialog says so. Upload it to the library instead.
 
-It then waits under **Approvals**: as a registration request, or, for a skill already in the library, as its next version. Once it is approved and a version is live, claude.ai gives it to everyone, as you picked. This needs **Deliver team skills as claude.ai plugins** on.
+What happens next depends on where the skill stands:
+
+- **Already in the library:** it is proposed as the skill's next version, and waits under [Approvals](/govern/approvals).
+- **Not in the library, with List in Shadow AI on:** it asks to register the skill, owned by the member who keeps it in claude.ai. The skill is **Requested** until a [use case](/govern/use-cases) that holds it is approved. Then bring it into the library: see [Bring a skill into the library](/govern/skills/on-machines#bring-a-skill-into-the-library).
+- **Not in the library, with List in Shadow AI off:** it becomes a library skill at once, scanned and not live.
+
+Once it is in the library and a version is live, claude.ai gives it to everyone, as you picked. This needs **Deliver team skills as claude.ai plugins** on.
 
 ## Deliver team skills in claude.ai
 

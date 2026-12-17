@@ -1,31 +1,34 @@
 ---
 title: "Set policies"
-description: "The rules OpenController governs by: which kinds of asset must be registered, what an approval needs, and when spend needs a look."
+description: "The rules OpenController governs by: which kinds of asset must be registered, and when spend needs a look."
 sidebarTitle: "Policies"
 icon: "scale"
 ---
 
 <Badge>Admin</Badge>
 
-**Policies**, under Govern in the sidebar, has two pages: **Registry**, for what must be registered and what an
-approval needs, and **Spend**, for when spend needs a look and what each connection may spend a month.
+**Policies**, under Govern in the sidebar, has two pages: **Registry**, for what must be registered, and **Spend**,
+for when spend needs a look and what each connection may spend a month.
 
 ## Registry policy
 
-Changes apply to new requests and decisions from the moment you save them.
+The registry policy says which kinds of asset must be registered. It does not say who approves: a [use
+case](/govern/use-cases) registers its assets when its [approval chain](/govern/approval-chain) signs. Changes apply
+from the moment you save them.
 
-{/* SCREENSHOT: policies-hero | full | Policies: the Registry policy header with its version, the "What must be registered" grid of kind switches, the Approval block with Separation of duties, and the save bar. */}
-<Frame caption="The Policies page">
-  <img src="/images/govern/policies-hero.png" alt="The Policies page with the registry policy's kinds, the separation of duties switch and the save bar." />
-</Frame>
+{/* SCREENSHOT: policies-hero | full | Policies > Registry: the "Registry policy" header with its version line, the "What must be registered" grid of kind switches with the defaults on, the Checks block, and the save bar with Save policy, Discard changes and Restore defaults. */}
 
 ### What must be registered
 
 Switching a kind on puts its unregistered assets in [Shadow AI](/discover/shadow-ai); switching it off takes them out. Kinds left off show as **Not governed** and are governed through the assets that use them, for example an identity through the agent that runs as it.
 
-### Approval
+By default, the policy governs agents, MCP servers, tools, models, skills, gateways, endpoints, workspaces, API keys,
+credential providers, code interpreters, memories and knowledge bases. **Restore defaults** turns those back on.
 
-**Separation of duties** is on by default: nobody can approve a registration they requested themselves.
+### Who approves
+
+The registry policy has no approval settings. A use case's approval chain decides who signs, and the people who worked
+on a use case never sign it. See [The steps](/govern/approval-chain#the-steps).
 
 ### Save your changes
 
@@ -101,8 +104,8 @@ not see it. Every role that reads **Spend** sees the signals the policy opens.
   <Card title="Find shadow AI" icon="eye" href="/discover/shadow-ai">
     See what the policy makes shadow.
   </Card>
-  <Card title="Review and approve requests" icon="stamp" href="/govern/approvals">
-    Decide the requests.
+  <Card title="Use cases" icon="folder-kanban" href="/govern/use-cases">
+    Get an AI system approved, and its assets registered.
   </Card>
   <Card title="See people and spend" icon="circle-dollar-sign" href="/discover/people-and-spend">
     What spend needs a look, and where it shows.

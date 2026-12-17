@@ -35,7 +35,7 @@ A bar at the top of **Skills** and **On machines** counts every skill by stage, 
 |---|---|
 | **Found** | On machines, not listed in Shadow AI. |
 | **Shadow** | On machines, not registered. |
-| **Requested** | Waiting in Approvals. |
+| **Requested** | Waiting for a use case's approval. |
 | **Registered** | Not yet in the library. |
 | **In library** | In the library, no version live. |
 | **Live** | A version is live, and the marketplace serves it. |
@@ -57,8 +57,8 @@ Whichever way it comes in, a new version is scanned and is not live. Nothing rea
 
 A skill is reviewed at up to three points:
 
-1. **Registration.** With **List in Shadow AI** on, each skill found on machines is a shadow asset. An **Operator** selects **Register**, and the request waits under [Approvals](/govern/approvals) like any other asset. With **Separation of duties** on in [Registry policies](/govern/policies), you cannot approve a registration you requested. It is on by default.
-2. **A version proposed from machines.** An edited copy of a library skill can be proposed as the skill's next version. It waits under **Approvals** > **Skill versions** for an **Admin**. Approved, it is added to the library, scanned and not live. {/* TODO verify: at PR #238's head the server does not stop the person who proposed a version from approving it; check whether self-approval of skill versions is blocked before saying so. */}
+1. **Registration.** With **List in Shadow AI** on, each skill found on machines is a shadow asset. Like any other asset, it is registered when a [use case](/govern/use-cases) that holds it is approved. The use case's [approval chain](/govern/approval-chain) decides who signs.
+2. **A version proposed from machines.** An edited copy of a library skill can be proposed as the skill's next version. It waits under [Approvals](/govern/approvals) for an **Admin** or a **skill-reviewer**. Approved, it is added to the library, scanned and not live. Nobody approves a version they proposed.
 3. **Going live.** An **Operator** makes a version live. A version whose scan did not pass needs an **Admin** to override its scan first, with a reason.
 
 ## Teams
@@ -76,8 +76,8 @@ Teams do not narrow what people see. Everyone with a role in the organization re
 | Role | What they can do |
 |---|---|
 | **Viewer** | Read the library, the marketplaces, the Skills policy, skills on machines, assignments and proposals. Share a skill from their machine, and confirm a machine is theirs. |
-| **Operator** | Also upload skills and versions, rescan, make a version whose scan is clear live, mark a skill **In the marketplace**, bring a skill on machines into the library, propose a version from machines, publish to the Claude Platform and give skills to Managed Agents, and give a skill to everyone in claude.ai. Request registrations. |
-| **Admin** | Also save the Skills policy and teams' policies, override a scan, make and change marketplaces, download teams' managed settings, change and remove skills on machines, delete skills in claude.ai, assign skills, share a claude.ai skill with the organization, and approve or reject proposed versions and registrations. |
+| **Operator** | Also upload skills and versions, rescan, make a version whose scan is clear live, mark a skill **In the marketplace**, bring a skill on machines into the library, propose a version from machines, publish to the Claude Platform and give skills to Managed Agents, and give a skill to everyone in claude.ai. |
+| **Admin** | Also save the Skills policy and teams' policies, override a scan, make and change marketplaces, download teams' managed settings, change and remove skills on machines, delete skills in claude.ai, assign skills, share a claude.ai skill with the organization, approve or reject proposed versions, and start the approval that registers a skill. |
 | **Owner** | The same as Admin. |
 
 A custom role can hold each permission on its own: `skills:read`, `skills:write`, `skills:manage`, `skills:approve`, `skills:submit`, `skills:report` and `skills:report-cloud`. See [Members, roles and teams](/administer/members-roles-teams#make-a-custom-role).

@@ -92,19 +92,23 @@ When someone edits a copy of a library skill on their machine, it can be propose
 
 <Steps>
   <Step title="Open the proposals">
-    Go to **Govern** > **Approvals** and select **Skill versions**. **Waiting** lists each proposal with its **Skill**, **Version**, where it was **Seen on**, its **Risk**, and who **Proposed** it.
+    Go to **Govern** > **Approvals**. **Waiting** lists each proposal with its **Skill**, **Version**, where it was **Seen on**, its **Risk**, and who **Proposed** it.
 
-    {/* SCREENSHOT: skills-approvals-versions | crop | Approvals on the Skill versions tab, Waiting: pr-review v3 on machines, edited from 1.2.0, seen on alice-mbp, Risk Medium, proposed by alice@example.com. */}
+    {/* SCREENSHOT: skills-approvals-versions | crop | Approvals on Waiting: pr-review v3 on machines, edited from 1.2.0, seen on alice-mbp, Risk Medium, proposed by alice@example.com. */}
   </Step>
   <Step title="Read the proposal">
     Select the row. The dialog compares its files with the library version it was edited from, or the library's latest, and shows the notes for the approver.
   </Step>
   <Step title="Decide">
-    Add a **Note** if you want, then select **Approve into the library** or **Reject**. Approved, it becomes the skill's next minor version, scanned and not live. Making it live is a step of its own.
+    To approve, add a **Note** if you want, and select **Approve into the library**. Approved, it becomes the skill's next minor version, scanned and not live. Making it live is a step of its own.
+
+    To reject, say why in **Note**, and select **Reject**. **Reject** stays greyed out until the note has text.
   </Step>
 </Steps>
 
-Deciding needs the **Admin** role (`skills:approve`). **Decided** lists approved and rejected proposals, with who decided, and the version each approval added. {/* TODO verify: at PR #238's head nothing stops the person who proposed a version from approving it. Confirm before adding a "you cannot approve your own" warning here. */}
+Deciding needs `skills:approve`: the **Admin** role, or the **skill-reviewer** role. **Decided** lists approved and rejected proposals, with who decided, and the version each approval added.
+
+<Note>You cannot approve a version you proposed. **Approve into the library** is greyed out for you, and another approver decides it. You can still reject it.</Note>
 
 ## Stop serving a skill
 

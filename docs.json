@@ -74,6 +74,16 @@
               {
                 "group": "Govern agents",
                 "pages": [
+                  {
+                    "group": "Use cases",
+                    "pages": [
+                      "govern/use-cases",
+                      "govern/questionnaires",
+                      "govern/approval-chain",
+                      "govern/my-tasks",
+                      "govern/approval-flows"
+                    ]
+                  },
                   "govern/registry",
                   "govern/approvals",
                   "govern/policies",

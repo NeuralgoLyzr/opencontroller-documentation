@@ -1,55 +1,78 @@
 ---
 title: "Registry"
-description: "The catalog of approved AI assets, how an agent gets into it, and how to register an agent outside your clouds."
+description: "The catalog of approved AI assets, how an asset gets into it through a use case, and how it leaves."
 sidebarTitle: "Registry"
 icon: "book-marked"
 ---
 
-Every governed asset is in one of three places: **Shadow AI** (nobody has registered it), **Approvals** (a request is waiting) or **Registry** (approved).
+<Badge>Viewer</Badge>
 
-{/* SCREENSHOT: registry-hero | full | Registry: Register external agent, the filter bar and the registered assets. Owners blurred. */}
-<Frame caption="Registry">
-  <img src="/images/govern/registry-hero.png" alt="The Registry table with approved assets, their owners, purposes and approval dates." />
-</Frame>
+The **Registry** lists the AI assets your organization runs on purpose: the agents, MCP servers, tools and models with an accountable owner each. An asset gets here only one way: a [use case](/govern/use-cases) that holds it is approved.
+
+Every governed asset is in one of three places:
+
+| Where | Badge | Meaning |
+|---|---|---|
+| **Shadow AI** | **Shadow** | No use case holds it. |
+| **Shadow AI** | **Awaiting approval** | A use case holds it and is in review. On the Shadow AI map, **Review in Use cases** opens the use cases. |
+| **Registry** | **Registered** | A use case that holds it was approved. |
+
+{/* SCREENSHOT: registry-hero | full | Govern > Registry with governance on, as a Viewer or above: the filter bar and four registered assets with Asset, Kind, Source, Owner, Purpose, Cost center, Approved and Status, one of them showing its use case's name beside it. Owners blurred. */}
+
+Go to **Govern** > **Registry**. Each row shows the **Asset**, **Kind**, **Source**, **Owner**, **Purpose**, when it was **Approved**, and its **Status**. With governance on, a person who reads every use case (**Viewer** and up) also sees the **Cost center** of the use cases that hold it.
 
 ## Register an agent
 
-1. **Request it** (Operator). Select **Register** on the agent in [Shadow AI](/discover/shadow-ai), or on its **Registration** card in [Asset details](/discover/asset-details). Give an **Owner** and a **Purpose**. When the platform names an owner, it is fixed. Who created the asset is not taken as its owner: when the platform names only a creator, you give the owner.
-2. **Approve it** (Admin). The request waits under [Approvals](/govern/approvals). With **Separation of duties** on, the requester cannot approve it.
-3. **It is registered.** The asset is listed here with **Registered**. An Admin can **Revoke** it from its registration panel, which asks why and makes the asset shadow again.
+<Steps>
+  <Step title="A use case holds it">
+    Someone starts a use case with the asset, and the start is approved. The asset is **Awaiting approval**. Assets in a draft or in a use case waiting to start are not in the registry yet.
+  </Step>
+  <Step title="The use case is approved">
+    The last step of the [approval chain](/govern/approval-chain) signs. Every asset in the use case is **Registered**, with the steps that signed as its trail.
+  </Step>
+</Steps>
 
-Each step is kept in the registration's **History** and in the [audit log](/administer/audit-log).
+There is nothing to request, approve or reject on the registry itself.
 
-### The owner comes from your directory
+## Several use cases can hold one asset
 
-When your identity provider provisions people into OpenController (SCIM), the **Owner** field offers them as you type part of a name or an email. This works in the single, bulk and external agent forms. Pick a person: the field takes their email, or their user name when they have no email. That is how sign-ins and the ownership checks name them, so an owner who leaves shows as gone.
+An asset can be in several use cases. Its registration names each of them.
 
-While SCIM is on, the registry refuses an owner your directory does not have. The message names the owner and asks for someone your identity provider provisioned, by email. An owner the platform names is taken as before. Without SCIM, you can type any owner.
+- It is registered when any of them is approved.
+- It stays registered while any approved use case holds it.
+- When a use case that holds it is reviewed again, the registration shows **Review due** with the reason. It stays registered.
+- When a use case lets it go (the asset is removed, or the use case is closed or deleted), its hold ends. The registration is not revoked. What another use case holds stays as it is.
 
-An agent you register by hand (an A2A agent or an endpoint outside every connected cloud) is one asset per address. Asking again for one already pending or registered is refused, and the asset stays as the first request read it. Two agents behind one path, told apart by a query parameter such as `?agent=sales`, are two assets; a parameter that carries a secret (a token, a key, a signature) is never kept.
+## A registration
 
-When registered assets are no longer reported by their cloud, a line above the list says how many ("*N* registered assets are gone from their clouds") and offers to **Show them**. They stay registered, but are not counted as part of the estate: the **Registered** figures on **Overview** and **AI Inventory** count live assets only.
+Select a row to open its registration. It shows the **Owner**, the **Purpose**, when it was **Requested**, the **Policy** version, **Review due** when a review is running, and its **History**.
 
-## Register an external agent
+When use cases hold it, the panel says **Decided by** *use case*: **its approval registers it, not the registry**. Select a use case's name to open it.
 
-**Register external agent** adds an agent no connected cloud runs. Give its A2A agent card URL, or its API endpoint (**OpenAI Chat Completions**, **OpenAI Responses** or **Other HTTP**), with an owner and a purpose. Only public `https` addresses are accepted. It enters the inventory and goes through the same approval.
+### Revoke
 
-This needs the **Operator** role in the organization: a role held only in a team is not enough, since no team owns an agent outside the connected clouds.
+<Badge>Admin</Badge>
+
+**Revoke** shows only on a registration that no use case holds, for example one whose use case was closed. Fill in **Why is it revoked?** and select **Revoke**. The asset is shadow again. A registration a use case holds is changed through that use case: close it, or remove the asset.
+
+## Registered assets that are gone
+
+When registered assets are no longer reported by their cloud, a line above the list says how many and offers to **Show them**. They stay registered, but are not counted as part of the estate: the **Registered** figures on **Overview** and **AI Inventory** count live assets only.
 
 ## Who can use it
 
 | Role | What they can do |
 |---|---|
 | **Viewer** | Read the registry and each registration. |
-| **Operator** | Also request registrations and register external agents. |
-| **Admin** | Also approve, reject and revoke. |
+| **Operator** | The same as Viewer. |
+| **Admin** | Also revoke a registration no use case holds. |
 | **Owner** | The same as Admin. |
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Review and approve requests" icon="stamp" href="/govern/approvals">
-    Decide the requests that wait.
+  <Card title="Use cases" icon="folder-kanban" href="/govern/use-cases">
+    Start the approval of an AI system.
   </Card>
   <Card title="Set registry policies" icon="scale" href="/govern/policies">
     Choose what must be registered.

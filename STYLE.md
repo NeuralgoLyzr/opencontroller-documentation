@@ -88,7 +88,18 @@ the images dropped in later by file name:
 | asset | Anything discovered: an agent, a model, an app, a key, a tool. |
 | agent | An AI agent found by discovery or registered. |
 | shadow AI | AI in use that is not registered. |
-| registry | The list of registered (approved) agents. |
+| registry | The list of registered assets. A use case's approval registers its assets. |
+| use case | One AI system the organization runs, described for approval: purpose, owner, team, cost center, sponsor, assets. |
+| questionnaire | A set of questions asked about a use case or one kind of asset in it. |
+| section | A group of questions in a questionnaire, with one reviewer. |
+| assignee | The person or team who answers a questionnaire in a use case. |
+| reviewer | The person, or the governance team, who accepts a section or sends it back. |
+| governance team | The team set in Settings > Governance. Signs every use case first. |
+| approval chain | The steps that sign a use case after its questionnaires are accepted. |
+| approval log | A use case's record of approvals and changes. Only grows. |
+| sponsor | The person or team who backs a use case and may sign a step for it. |
+| cost center | The code a use case is charged to, with its finance owner. |
+| My tasks | The page of what waits for a person in governance. |
 | integration | A connection to a cloud or SaaS account (Integrations page). |
 | scan | Discovery reading an integration. |
 | finding | A posture problem found on an asset. |
