@@ -242,6 +242,20 @@ Credits), and the
 tenant's Dataverse and Foundry endpoints. Each app's secret is kept in your secrets manager, never returned and never
 logged.
 
+## Change the integration
+
+On **Integrations**, select **Edit** on the row, change what you need, and select **Save and verify**.
+
+- **A new secret:** in Entra, under the read app's **Certificates & secrets**, create a new client secret. Paste its
+  **value** in **New client secret**, then delete the old secret in Entra.
+- **Another read app:** change **Read app: application (client) ID**, and give the new app's secret in **New client
+  secret** in the same save.
+
+When control uses the read app too, **Update control too** gives control the new secret as well. It is on by
+default. Turned off, control keeps the old secret, which stops working once you delete it.
+
+The tenant never changes. To read another tenant, connect it as a new integration.
+
 ## Remove the integration
 
 Removing it deletes the stored client secrets and stops scans; what was discovered stays until later scans retire it.

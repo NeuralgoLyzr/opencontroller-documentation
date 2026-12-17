@@ -250,7 +250,7 @@ OpenController: Cloudera can undo no delete.
 
 | What you see | Why, and what to do |
 |---|---|
-| **Sign in** refused, HTTP 401 or 403 | The access key ID or private key is wrong, or the key is inactive. Generate a new key and give it to the integration. |
+| **Sign in** refused, HTTP 401 or 403 | The access key ID or private key is wrong, or the key is inactive. Generate a new key and give it in **Edit** (see [Change the access key](#change-the-access-key)). |
 | The key "is of account …, not the connection's account" | The key is from a machine user in another account. Use a key from this account, or connect that account. |
 | Cannot reach the control plane, or a service | OpenController cannot reach that address. Run it on your network, allow it through, or add its outbound addresses to the service's allow-list. |
 | Workbenches, services, registries or model endpoints refused | Give **EnvironmentUser** and **MLUser** on the environment. On premises, **AIInferenceInstanceUser** can stand in for **MLUser**. |
@@ -263,6 +263,25 @@ OpenController: Cloudera can undo no delete.
 | Control: no control key of the workbench | Create an API key of the control machine user in the workbench, and add it as a control key. |
 | Control: Cloudera refused the control machine user | Give it what the message names: **MLAdmin** on the environment, **EnvironmentAdmin** to share it, or **IamViewer**. |
 | Control: a proxy in front of Cloudera refused the call | A proxy, not Cloudera, refused it. Let the control machine user's calls through. |
+
+## Change the access key
+
+Cloudera makes an access key's ID and private key as a pair, so a new key is always given whole.
+
+<Steps>
+  <Step title="Generate a new key">
+    In Cloudera, under **User Management**, open the read machine user and select **Generate Access Key**.
+  </Step>
+  <Step title="Give it to the integration">
+    On **Integrations**, select **Edit** on the row. Change **Access key ID**, paste the private key in **New private
+    key**, and select **Save and verify**. **Save** stays off until both are given.
+  </Step>
+  <Step title="Delete the old key">
+    Delete it in Cloudera.
+  </Step>
+</Steps>
+
+**Edit** also changes the **CA certificate**. Left empty, it removes the certificate.
 
 ## Keys and data
 

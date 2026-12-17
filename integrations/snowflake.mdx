@@ -209,6 +209,15 @@ For a key-pair user, open the setup script (the **Setup** icon on the row) and s
 OPENCONTROLLER_READ** (or the control user), then **Generate**. The old key stops working at once: run the script's
 `ALTER USER … SET RSA_PUBLIC_KEY` line again before the next scan. A federation user has no key to rotate.
 
+## Change how the read user signs in
+
+On **Integrations**, select **Edit** on the row. Under **Read user: signs in with**, choose **Workload identity
+federation (recommended)** or **Key pair**, and select **Save and verify**. Then open **Setup** and run the script it
+shows, which sets the new way on the user in Snowflake. Moving to federation deletes the stored key. Moving to a key
+pair generates a new key.
+
+**Edit** also changes the **Read user**. Make the new user first, as the script in **Setup** makes it.
+
 ## Upgrade an existing connection
 
 The setup script is written for the connection as it is now, and every statement in it can run again: `CREATE … IF

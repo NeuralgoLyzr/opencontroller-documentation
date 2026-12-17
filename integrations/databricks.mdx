@@ -118,6 +118,26 @@ token; it needs no grants, since Databricks has no changes yet.
 The OAuth secret is kept in your secrets manager and sent only to the workspace URL, which must be a Databricks host, so
 a connection cannot be pointed at another server to collect the secret.
 
+## Change the integration
+
+On **Integrations**, select **Edit** on the row, change what you need, and select **Save and verify**.
+
+- **A new secret:** generate it on the service principal (**Secrets** > **Generate secret**), paste it in **New OAuth
+  secret**, then delete the old secret in Databricks.
+- **Another service principal:** change **Read service principal: application ID**, and give its secret in **New
+  OAuth secret** in the same save.
+- **Another address of the same workspace:** change **Workspace URL**. Before saving, OpenController signs in at the
+  new address and checks it is the same workspace. Another workspace is a new integration.
+
+A connection verified before this check existed has no recorded workspace, so its current address is asked instead.
+If that address no longer answers, the change is refused. Select **Verify** once while the old address still answers,
+and the move works later. Otherwise, connect the new address as a new integration.
+
+| What you see | Why, and what to do |
+|---|---|
+| `databricks.workspace_url is the address of another workspace` | The new address reaches another workspace. Connect it as a new integration. |
+| `databricks.workspace_url: the workspace it reaches could not be confirmed` | An address did not answer the service principal (the message names it). Check the address and the secret, select **Verify**, and save again. |
+
 ## Remove the integration
 
 Removing it deletes the stored OAuth secrets and stops scans; what was discovered stays until later scans retire it.

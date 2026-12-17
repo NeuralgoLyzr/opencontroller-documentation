@@ -131,7 +131,7 @@ The analytics begin on 2026-01-01, run a few hours behind, and can be revised fo
 A plan bought through AWS Marketplace is billed by AWS, monthly in arrears, at the same rates: the bill read here is
 what that invoice adds up.
 
-To change the keys, or to add a groups key to a connection that has none, remove the connection and connect it again.
+To change the Enterprise keys, or to add a groups key, see [Change the keys](#change-the-keys).
 
 ## Permissions it uses
 
@@ -173,10 +173,36 @@ the bill**, with its amount: in the Overview's figures, under the **Where it wen
 tab. It is use put down to people that the Console bill has no line for, so it has no share of the bill. **Put down to
 keys and people** and **Not put down to anyone** are of the bill's services only, Claude API and Web search.
 
-## Change the key
+## Change the keys
 
-When the connection cannot sign in, the **Integrations** page shows **Update the key**. Create a new Admin API key in
-the Claude Console, paste it there, then delete the old one in the Console. The new key is verified at once.
+Create the new key first, give it to the connection, then delete the old one. The connection's organization never
+changes: another organization is a new integration.
+
+<Steps>
+  <Step title="Create the new key">
+    For the Console, create an Admin API key in the Claude Console (**Settings** > **Admin keys**). For Claude
+    Enterprise, create it in claude.ai (**Organization settings** > **API**) with the same scopes as the key it
+    replaces.
+  </Step>
+  <Step title="Give it to the connection">
+    On **Integrations**, select **Edit** on the row. Paste the key in **New Admin API key**, **New Enterprise read
+    key**, **New Enterprise control key** (shown when control has a key of its own) or **New groups key**. Leave the
+    others empty to keep them. Select **Save and verify**.
+  </Step>
+  <Step title="Delete the old key">
+    Delete it in the Claude Console or in claude.ai.
+  </Step>
+</Steps>
+
+When control signs in with a copy of the Enterprise read key, **Update control too** gives control the new read key
+as well. It is on by default. Turned off, control keeps the old key, which stops working once you delete it.
+
+When the connection cannot sign in, **Integrations** shows **Update the key**. It opens **Edit** at the key.
+
+To add a groups key to a connection that has none, give it through the API:
+`PATCH /v1/connections/{id}` with `{"enterprise": {"groups": {"admin_key": "<key>"}}}`. The same field takes
+`{"remove": true}`. `enterprise.control` takes `{"admin_key": "<key>"}`, `{"same_as_read": true}` or
+`{"remove": true}`.
 
 ## Remove the integration
 
