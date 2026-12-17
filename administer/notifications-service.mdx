@@ -1,0 +1,295 @@
+---
+title: "Run the notifications service"
+description: "Turn on the notifications service in your own cell: its keys, its database on the gateway's RDS, attaching the module, and how to change a key."
+sidebarTitle: "Notifications service"
+icon: "server"
+---
+
+<Note>For whoever runs your OpenController, after installing it with the [installation guide](/self-host/install). People who use notifications see them once the module is attached.</Note>
+
+The notifications service delivers OpenController's events to Slack, webhooks, email and SIEMs (see
+[Notifications](/notifications/overview)). It runs in your cell beside OpenController's API, and only the API reaches
+it. It keeps its queue and its delivery log in a PostgreSQL database of its own, on the RDS instance the installation
+made for the LLM gateway. When it sends to a connection, it asks the API for that connection's secret, which stays in
+your secrets manager. When an event names a team, it asks the API who is in it.
+
+```mermaid
+flowchart LR
+  P["People, in the console"] --> API["OpenController API"]
+  API -->|"events and settings"| N["Notifications service"]
+  N -->|"a connection's secret, a team's members"| API
+  N --> R["Slack, webhooks, email, SIEMs"]
+  N --> NDB[("Its database, on the gateway's RDS")]
+```
+
+<Note>
+Before you start:
+- OpenController is installed with the installation guide, with the **LLM gateway** on. It is on by default (`parts`
+  in File C).
+- Your release has the notifications service: a chart that has `notifications.enabled`, and a `notifications` image
+  in Lyzr's registry with your release's tag. Ask Lyzr for both.
+  {/* TODO verify: the first release whose chart has notifications.enabled and that publishes the notifications image */}
+- You can run the installation guide's commands: OpenTofu, the AWS CLI, kubectl, jq and openssl, signed in to your AWS
+  account, with kubectl connected to the cluster. In private mode, run them from inside your VPC or over your VPN.
+</Note>
+
+Every command below runs in `infra/tofu/customer/aws`, unless it says `foundation`. If you changed `name` in Files A
+and C, use that name in place of `opencontroller`.
+
+## Step 1: Store its keys
+
+The service needs these keys:
+
+| Key | What it is for |
+|---|---|
+| `NOTIFICATIONS_API_KEY` | The key OpenController signs in to the service with. It is the module's **API key**. |
+| `NOTIFICATIONS_EVENTS_KEY` | The key a sender other than OpenController posts events to the service with. Nothing uses it yet, but the service doesn't start without it. |
+| `NOTIFICATIONS_RESOLVE_KEY` | The key the service asks the API for a connection's secret, or a team's members, with. The API reads it from the same Secret. |
+| `SPARROW_ENCRYPTION_KEYS`, `SPARROW_ENCRYPTION_PRIMARY_KEY_ID` | Seal the receivers' secrets the service keeps: `k1=` and 64 hex characters, and `k1`. |
+| `NOTIFICATIONS_POSTGRES_PASSWORD` | The password of the service's own login on the gateway's RDS. |
+
+You generate them straight into AWS Secrets Manager, encrypted with your KMS key, like the installation's other
+passwords. Then you make the Kubernetes Secret the chart reads, from Secrets Manager. No value is printed or written
+to a file.
+
+<Steps>
+  <Step title="Generate the keys into Secrets Manager">
+    ```bash
+    KMS_KEY=$(cd foundation && tofu output -raw kms_key_arn)
+    jq -n \
+      --arg api "$(openssl rand -hex 32)" \
+      --arg events "$(openssl rand -hex 32)" \
+      --arg resolve "$(openssl rand -hex 32)" \
+      --arg seal "k1=$(openssl rand -hex 32)" \
+      --arg pg "$(openssl rand -hex 24)" \
+      '{NOTIFICATIONS_API_KEY: $api, NOTIFICATIONS_EVENTS_KEY: $events, NOTIFICATIONS_RESOLVE_KEY: $resolve,
+        SPARROW_ENCRYPTION_KEYS: $seal, SPARROW_ENCRYPTION_PRIMARY_KEY_ID: "k1", NOTIFICATIONS_POSTGRES_PASSWORD: $pg}' |
+    aws secretsmanager create-secret --name opencontroller/deploy/notifications --kms-key-id "$KMS_KEY" \
+      --secret-string file:///dev/stdin --query Name --output text
+    ```
+  </Step>
+  <Step title="Make the Kubernetes Secret">
+    ```bash
+    aws secretsmanager get-secret-value --secret-id opencontroller/deploy/notifications --query SecretString --output text |
+      jq -r 'to_entries[] | "\(.key)=\(.value)"' |
+      kubectl -n opencontroller create secret generic opencontroller-notifications-env --from-env-file=/dev/stdin \
+        --dry-run=client -o yaml | kubectl apply -f -
+    ```
+
+    Run the same command again whenever a key changes in Secrets Manager.
+  </Step>
+</Steps>
+
+<Warning>
+Keep `opencontroller/deploy/notifications` in Secrets Manager. If the Kubernetes Secret is deleted, make it again from
+there with the last command. A new `SPARROW_ENCRYPTION_KEYS` would leave the service unable to read the secrets it
+sealed.
+</Warning>
+
+## Step 2: Turn it on
+
+<Steps>
+  <Step title="Find the image">
+    The service's image is in the same registry as the others, with the same tag as OpenController's:
+
+    ```bash
+    echo 'var.image_registry' | tofu console            # the registry
+    echo 'var.image_tags.opencontroller' | tofu console # the tag
+    ```
+  </Step>
+  <Step title="Add the settings">
+    In your `overrides.yaml` (see [Your own chart settings](/self-host/operate#your-own-chart-settings)), add:
+
+    ```yaml
+    notifications:
+      enabled: true
+      postgres:
+        shared: true                          # its own database and login on the gateway's RDS
+    image:
+      notifications:
+        repository: <registry>/notifications  # the registry, from the step before
+        tag: "<tag>"                          # the tag, from the step before
+    ```
+
+    After an upgrade, set `tag` to the new release's tag, as the step before shows it.
+  </Step>
+  <Step title="Apply">
+    ```bash
+    tofu apply                                                  # type: yes
+    kubectl -n argocd get application opencontroller            # repeat until SYNC STATUS Synced, HEALTH STATUS Healthy
+    kubectl -n opencontroller get pods | grep notifications     # two opencontroller-notifications-… pods: Running, READY 1/1
+    ```
+
+    Before the service starts, the chart's `database` step makes a database and a login on the gateway's RDS, both
+    named `notifications`. It signs in as the gateway's database user to do it. The login owns that one database: it
+    is not a superuser, and the gateway's own database is not touched. The API restarts too, and from then on answers
+    the service's requests for a connection's secret.
+  </Step>
+</Steps>
+
+## Step 3: Attach the module
+
+<Steps>
+  <Step title="Copy the API key">
+    Copy it to the clipboard, without showing it:
+
+    ```bash
+    aws secretsmanager get-secret-value --secret-id opencontroller/deploy/notifications --query SecretString --output text |
+      jq -r .NOTIFICATIONS_API_KEY | pbcopy   # macOS; on Linux: xclip -selection clipboard
+    ```
+  </Step>
+  <Step title="Connect it">
+    In the console, go to **Settings** > **Modules** > **Notifications**. Enter `http://opencontroller-notifications:8080`
+    as the **Base URL**, paste the **API key**, and select **Save**. Then select **Check connection**. See
+    [Modules](/administer/modules).
+  </Step>
+  <Step title="Choose how long the log is kept">
+    On the same page, open the **Log and pausing** tab, set **Keep the log** in days, and select **Save**. It takes
+    effect when the service restarts: select **Restart the service**. The log is kept forever by default, and takes
+    about 5.7 KB an event on the gateway's RDS. See [Delivery settings](/notifications/delivery-settings).
+  </Step>
+  <Step title="Check it works">
+    In **Integrations**, make a channel and send it a test (see [Connect a channel or a SIEM](/notifications/connect)).
+    The test arrives, and the [delivery log](/notifications/delivery-log) shows it as delivered.
+  </Step>
+</Steps>
+
+## Change a key
+
+Each of `NOTIFICATIONS_API_KEY`, `NOTIFICATIONS_EVENTS_KEY` and `NOTIFICATIONS_RESOLVE_KEY` may hold two keys,
+separated by a comma, so you can change one without stopping deliveries. For the API key:
+
+<Steps>
+  <Step title="Add the new key">
+    ```bash
+    S=opencontroller/deploy/notifications
+    aws secretsmanager get-secret-value --secret-id "$S" --query SecretString --output text |
+      jq --arg new "$(openssl rand -hex 32)" '.NOTIFICATIONS_API_KEY = $new + "," + .NOTIFICATIONS_API_KEY' |
+      aws secretsmanager put-secret-value --secret-id "$S" --secret-string file:///dev/stdin --query VersionId --output text
+    ```
+
+    Then make the Kubernetes Secret again (step 1), and restart the service:
+
+    ```bash
+    kubectl -n opencontroller rollout restart deploy/opencontroller-notifications
+    ```
+  </Step>
+  <Step title="Give OpenController the new key">
+    Copy the new key, the first of the two, as in step 3 but with `jq -r '.NOTIFICATIONS_API_KEY | split(",")[0]'`.
+    Paste it as the **API key** under **Settings** > **Modules** > **Notifications**, and select **Save**.
+  </Step>
+  <Step title="Remove the old key">
+    ```bash
+    aws secretsmanager get-secret-value --secret-id "$S" --query SecretString --output text |
+      jq '.NOTIFICATIONS_API_KEY |= split(",")[0]' |
+      aws secretsmanager put-secret-value --secret-id "$S" --secret-string file:///dev/stdin --query VersionId --output text
+    ```
+
+    Make the Kubernetes Secret again, and restart the service as before.
+  </Step>
+</Steps>
+
+For the resolve key, do the same with `NOTIFICATIONS_RESOLVE_KEY`, and skip the console. Each time, restart the API as
+well as the service, since the API reads the key from the same Secret:
+
+```bash
+kubectl -n opencontroller rollout restart deploy/opencontroller-api deploy/opencontroller-notifications
+```
+
+For the events key, do the same with `NOTIFICATIONS_EVENTS_KEY`, and give the new key to whatever posts events in
+place of the console.
+
+Never replace `SPARROW_ENCRYPTION_KEYS` this way. To move to a new sealing key, add it after the first
+(`k1=…,k2=…`), set `SPARROW_ENCRYPTION_PRIMARY_KEY_ID` to `k2`, and keep `k1`.
+{/* TODO verify: whether the service seals again with the primary key what k1 sealed, so that k1 can be removed */}
+
+## Allow a private network
+
+The service sends only to public addresses, so a connection cannot be pointed at your own network by mistake. To let it
+reach servers inside your network, such as an SMTP relay or a syslog collector, give their networks in
+`NOTIFICATIONS_ALLOWED_NETWORKS`: CIDR ranges, separated by commas. Keep each as narrow as you can.
+
+<Warning>
+This allows every kind of connection to reach those networks, not only email or syslog. They are also the only
+networks the service sends to unencrypted: email with **Security** set to **None**, and syslog over **TCP**.
+</Warning>
+
+<Steps>
+  <Step title="Add it to the keys">
+    The service reads its settings from the same Secret as its keys:
+
+    ```bash
+    S=opencontroller/deploy/notifications
+    NETWORKS=10.20.0.0/24   # your networks; for several: 10.20.0.0/24,10.30.5.10/32
+    aws secretsmanager get-secret-value --secret-id "$S" --query SecretString --output text |
+      jq --arg nets "$NETWORKS" '.NOTIFICATIONS_ALLOWED_NETWORKS = $nets' |
+      aws secretsmanager put-secret-value --secret-id "$S" --secret-string file:///dev/stdin --query VersionId --output text
+    ```
+  </Step>
+  <Step title="Restart the service with it">
+    Make the Kubernetes Secret again (step 1), then restart the service:
+
+    ```bash
+    kubectl -n opencontroller rollout restart deploy/opencontroller-notifications
+    ```
+
+    A range that is not a CIDR stops the new pods from starting, and their log names the problem.
+  </Step>
+  <Step title="Check it">
+    In **Integrations**, send a test to the connection. Your cluster must also have a route to that network.
+  </Step>
+</Steps>
+
+The SMTP server OpenController itself sends email through, for example to say this service is down, has a setting of its
+own. If that server is inside your network, set `NOTIFICATIONS_SMTP_PRIVATE_NETWORKS: allow` under `env` in your
+`overrides.yaml`, and run `tofu apply`.
+
+## Turn it off
+
+In `overrides.yaml`, set `enabled: false` under `notifications`, or delete the lines you added. Then run `tofu apply`.
+Under **Settings** > **Modules** > **Notifications**, select **Disconnect**.
+
+Its data stays until you delete it:
+
+- **Its database:** as the gateway RDS instance's admin, run `DROP DATABASE notifications;` and
+  `DROP ROLE notifications;`.
+- **Its keys:** delete the Secret with `kubectl -n opencontroller delete secret opencontroller-notifications-env`, and
+  delete `opencontroller/deploy/notifications` in Secrets Manager.
+
+<Warning>Deleting the database deletes the delivery log and every delivery not yet made. It cannot be undone, except from a backup.</Warning>
+
+## Good to know
+
+- **Two replicas.** They take turns sending, so one keeps sending while the other restarts.
+- **Light load.** On the gateway's RDS, the service is sized for light load. Past about 100 deliveries a second it
+  needs a PostgreSQL of its own: put its address as `DATABASE_URL` in the Secret in place of
+  `NOTIFICATIONS_POSTGRES_PASSWORD`, and leave `postgres.shared` out.
+- **Only the API reaches it.** The cell's network policy lets only OpenController's API call the service, and only
+  the service call the API's port for secrets.
+- **Private addresses.** The service sends only to public addresses, and to the networks you
+  [allow](#allow-a-private-network).
+- **No proxy.** The service sends straight to each receiver, not through the chart's outbound proxy (`proxy`),
+  because it checks the address it connects to. Your cluster needs direct outbound access to your receivers: HTTPS,
+  and your SMTP server's port.
+
+## If something goes wrong
+
+| You see | Cause | Fix |
+|---|---|---|
+| The `opencontroller-notifications` pods stay in `Init` | The `database` step can't reach the gateway's RDS, or can't make the login | `kubectl -n opencontroller logs deploy/opencontroller-notifications -c database` names the problem. |
+| `CreateContainerConfigError` on the pods | The Secret `opencontroller-notifications-env`, or a key in it, is missing | Step 1. |
+| `ImagePullBackOff` on the pods | The image's `repository` or `tag` is wrong, or your release has no notifications image | Check `image.notifications` against step 2. If it matches, ask Lyzr. |
+| **Check connection** fails | The service is not ready, or the **API key** is not the one in the Secret | Wait until both pods are `READY 1/1`, then copy the key again (step 3). |
+| A test is not sent, and says *… is not in NOTIFICATIONS_ALLOWED_NETWORKS* | The connection sends unencrypted, to a server outside the networks you allow | Turn on encryption in the connection, or [allow the network](#allow-a-private-network). |
+| Tests to a connection fail, and the service's log shows `resolve: the platform refused the API key` | The API and the service hold different resolve keys | Make the Secret again (step 1), then restart both, as in [Change a key](#change-a-key). |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Notifications" icon="bell" href="/notifications/overview">
+    What the service sends, and who can change it.
+  </Card>
+  <Card title="Secrets and sign-in" icon="lock-keyhole" href="/administer/secrets-auth">
+    Where OpenController keeps every credential.
+  </Card>
+</CardGroup>

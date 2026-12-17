@@ -165,6 +165,17 @@
                 ]
               },
               {
+                "group": "Notifications",
+                "pages": [
+                  "notifications/overview",
+                  "notifications/connect",
+                  "notifications/default-receivers",
+                  "notifications/templates",
+                  "notifications/delivery-log",
+                  "notifications/delivery-settings"
+                ]
+              },
+              {
                 "group": "Administer",
                 "pages": [
                   "administer/members-roles-teams",
@@ -177,6 +188,7 @@
                   "administer/secrets-auth",
                   "administer/monitoring",
                   "administer/ask-ctrl-computeragent",
+                  "administer/notifications-service",
                   "administer/guide-sso-okta",
                   "administer/guide-gateway-sso-okta"
                 ]
@@ -337,6 +349,17 @@
                 "pages": [
                   "integrations/otel"
                 ]
+              },
+              {
+                "group": "Notifications",
+                "pages": [
+                  "integrations/notifications/slack",
+                  "integrations/notifications/webhook",
+                  "integrations/notifications/email",
+                  "integrations/notifications/splunk",
+                  "integrations/notifications/sentinel",
+                  "integrations/notifications/syslog"
+                ]
               }
             ]
           },
@@ -374,6 +397,10 @@
     }
   },
   "redirects": [
+    {
+      "source": "/notifications/fallback-receivers",
+      "destination": "/notifications/default-receivers"
+    },
     {
       "source": "/api-reference/authentication",
       "destination": "/administer/service-accounts"
